@@ -144,21 +144,20 @@ textarea:focus-visible{outline:none;box-shadow:none}
 .seg button{min-height:38px;padding:0 14px;background:transparent;border:0;color:#fff;font-size:15px}
 .seg button:hover{background:rgba(255,255,255,.12)}
 .seg button[aria-current=page]{background:var(--yel);color:#1d1a05}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1112px;margin:0 auto}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:1112px;margin:0 auto}
 @media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.tiles{grid-template-columns:minmax(0,1fr)}}
 .cband .bandin{flex-direction:column;align-items:flex-start;justify-content:center;flex-wrap:nowrap;gap:12px;height:150px;min-height:0;padding:0}
 .btop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .cband h1{font-size:34px;white-space:nowrap}
-.wtile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;transition:transform .15s,box-shadow .15s}
+.wtile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;transition:transform .15s,box-shadow .15s}
 .wtile:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(20,40,70,.18)}
 .wtile .tg{background:#16191d;color:var(--yel);font:600 20px "Source Code Pro",monospace;border-radius:12px;padding:12px 18px}
-.wtile h3{margin:0;font-size:18px;line-height:1.2}
-.wtile .pips{justify-content:center;gap:4px}
-.wtile .pip{width:12px;height:12px}
+.wtile h3{margin:0;font-size:20px;line-height:1.2}
+.wtile .pips{justify-content:center}
+.wtile .topics{font-size:13.5px;line-height:1.35;color:var(--blue2);margin-top:-4px;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;display:block}
 .wtile .done{margin-top:-4px}
 .wtile .row{display:flex;gap:8px}
-.wtile .re{padding:0;width:42px;font-size:19px}
-.wtile .row button{min-height:40px}
+.wtile .re{padding:0;width:44px;font-size:20px}
 .task{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:10px;padding:10px 14px;background:var(--card)}
 .task b{display:block;color:var(--yel);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
 .task p{margin:0}
@@ -1905,6 +1904,8 @@ const CATS = [
     sub: "Recursion, backtracking and dynamic programming from the ground up." }
 ];
 
+/* Difficulty of each Basics workshop, shown on its card. */
+const BASIC_LV = { greeting: "Easy", tips: "Easy", username: "Easy", shopping: "Medium", movies: "Medium", countdown: "Medium", grades: "Hard", words: "Hard" };
 const catOf = id => WS.find(w => w.id === id)?.cat || "build";
 const inCat = c => WS.filter(w => catOf(w.id) === c);
 let page = "menu"; // "menu" or a category id
@@ -1936,7 +1937,8 @@ function renderHome() {
     const started = st.step > 0 || st.rep > 0;
     return `<article class="wtile" title="${esc(lk.c.join(" · "))}">
       <h3>${esc(w.level ? w.level + (w.set ? " " + w.set : "") : w.title.replace(/^Build an? /, ""))}</h3>
-      <span class="cnt">${w.num ? `Unit ${w.num} · ` : ""}${w.steps.length} steps</span>
+      <span class="cnt">${w.num ? `Unit ${w.num} · ` : BASIC_LV[w.id] ? BASIC_LV[w.id] + " · " : ""}${w.steps.length} steps</span>
+      <span class="topics">${esc(COURSES.includes(w.cat) || w.cat === "projects" ? w.blurb : lk.c.join(" · "))}</span>
       ${stepPips(st.step, w.steps.length)}${st.done ? `<span class="done">✓ ${st.done}×</span>` : ""}
       <div class="row">
         <button class="pri" data-go="${w.id}">${started ? "Continue" : "Start"}</button>
@@ -1973,7 +1975,7 @@ $("resume").addEventListener("click", e => { const b = e.target.closest("button[
 $("cards").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.go) openWs(b.dataset.go);
-  if (b.dataset.restart) { const st = wsState(b.dataset.restart); Object.assign(st, { step: 0, rep: 0, seen: 0, draft: null }); save(); openWs(b.dataset.restart); }
+  if (b.dataset.restart) { const st = wsState(b.dataset.restart); Object.assign(st, { step: 0, rep: 0, seen: 0, draft: null, carry: {} }); save(); openWs(b.dataset.restart); }
 });
 
 /* ---------- Workshop ---------- */
@@ -1997,10 +1999,17 @@ $("homeBtn").onclick = () => { cur = null; $("shop").hidden = true; $("modal").h
 const st = () => wsState(cur.id);
 /* Which real step sits at the current position (Fix the Bugs sets are shuffled per run). */
 const idx = () => { const s = st(); return s.order && s.order.length === cur.steps.length ? s.order[s.step] : s.step; };
-const V = () => view(cur, idx(), st().rep, st().seed || 0);
+/* A step that builds on the last one starts from the learner's own passing code, not the model answer. */
+const V = () => {
+  const s = st(), i = idx(), v = view(cur, i, s.rep, s.seed || 0);
+  if (!v.predict && i > 0 && cur.steps[i].start == null && s.carry && s.carry[i - 1] != null) v.start = s.carry[i - 1];
+  return v;
+};
 /* A fresh visit: new names and numbers, and for Fix the Bugs a new order when starting from the top. */
 function freshVisit(s, fromTop) {
   if (s.draft != null) return;
+  // Workshops where each step builds on the last keep the same names and numbers until you start over.
+  if (!fromTop && cur.steps.some((x, i) => i > 0 && x.start == null)) return;
   s.seed = Math.floor(Math.random() * 1000);
   if (fromTop && cur.cat === "bugs") {
     const o = cur.steps.map((_, i) => i);
@@ -2012,14 +2021,14 @@ function freshVisit(s, fromTop) {
 const starter = () => V().start;
 const curTests = () => V().tests;
 
-const repsOf = () => cur.reps || 3;
+const repsOf = () => 1; // one pass per step, then move on
 function renderStep() {
   const s = st(), n = cur.steps.length, R = repsOf();
   if (s.mode === "scratch") { s.mode = "steps"; s.draft = null; save(); } // clear old saved mode
   $("wsTitle").textContent = cur.title;
   $("dots").innerHTML = cur.steps.map((_, i) => `<button class="dot${i === s.step ? " cur" : i <= s.seen ? " seen" : ""}" data-i="${i}" aria-label="Step ${i + 1}">${i + 1}</button>`).join("");
   const sp = V();
-  $("stepNum").innerHTML = `Step ${s.step + 1} of ${n}${sp.varied ? `<span class="tag">New names and numbers</span>` : ""}`;
+  $("stepNum").innerHTML = `Step ${s.step + 1} of ${n}${sp.varied && (s.step === 0 || cur.steps[idx()].start != null) ? `<span class="tag">New names and numbers</span>` : ""}`;
   $("stepTitle").textContent = sp.t;
   $("learnBtn").textContent = "Learn: " + NOTES[noteFor(cur.id, idx())].t;
   $("errBtn").hidden = cur.cat !== "bugs" || noteFor(cur.id, idx()) === "e";
@@ -2032,10 +2041,10 @@ function renderStep() {
   $("checkBtn").innerHTML = (sp.predict ? "Check prediction" : "Check your code") + " <kbd>Ctrl ↵</kbd>";
   ta.readOnly = sp.predict;
   $("guess").value = sp.predict ? (s.draft ?? "") : "";
-  $("repLabel").textContent = R === 1 ? (s.rep ? "Extra run" : "") : s.rep < R ? `Rep ${s.rep + 1} of ${R}` : `Bonus rep ${s.rep + 1 - R}`;
+  $("repLabel").textContent = "";
   $("repPips").innerHTML = stepPips(s.step, n);
   const tot = s.totals[s.step] || 0;
-  $("repTotal").textContent = `You've passed this step ${tot} time${tot === 1 ? "" : "s"} in total.`;
+  $("repTotal").textContent = "";
   $("tests").innerHTML = curTests().map(t => `<li>${md(t[0])}</li>`).join("");
   $("feedback").innerHTML = "";
   clearNext();
@@ -2102,14 +2111,14 @@ async function check(runOnly) {
 function passed(extra = "") {
   const s = st(), n = cur.steps.length, R = repsOf();
   s.totals[s.step] = (s.totals[s.step] || 0) + 1;
+  if (!V().predict) { s.carry = s.carry || {}; s.carry[idx()] = $("code").value; }
   s.rep++; s.draft = null; save();
-  $("repTotal").textContent = `You've passed this step ${s.totals[s.step]} time${s.totals[s.step] === 1 ? "" : "s"} in total.`;
   const last = s.step === n - 1;
   const nextVaried = view(cur, idx(), s.rep, s.seed || 0).varied;
   if (R === 1) {
     $("repLabel").textContent = "";
     $("feedback").innerHTML = `<div class="win">${last ? "That's the whole program working." : "Step done."}${extra}</div>`;
-    $("nextActs").innerHTML = `<button class="pri" data-a="skip">${last ? "Finish project" : "Next step →"}</button>`;
+    $("nextActs").innerHTML = `<button class="pri" data-a="skip">${last ? (cur.cat === "projects" ? "Finish project" : "Finish") : "Next step →"}</button>`;
   } else if (s.rep < R) {
     $("repLabel").textContent = `Rep ${s.rep} of ${R} done`;
     $("feedback").innerHTML = `<div class="win">Nice! Rep ${s.rep} of ${R} done. ${nextVaried ? "The next rep changes some names and numbers, so read it again." : "Now do it again."}${extra}</div>`;
@@ -2137,7 +2146,7 @@ $("nextActs").addEventListener("click", e => {
 });
 
 function finish() {
-  const s = st(); s.done++; s.step = 0; s.rep = 0; s.seen = 0; s.draft = null; save(); freshVisit(s, true);
+  const s = st(); s.done++; s.step = 0; s.rep = 0; s.seen = 0; s.draft = null; s.carry = {}; save(); freshVisit(s, true);
   const proj = cur.cat === "projects", dsa = COURSES.includes(cur.cat), goal = proj || dsa ? 3 : 10;
   $("modalBody").innerHTML = `<h2>${proj ? "Project complete" : dsa ? "Unit complete" : "Workshop complete"}</h2>
     <p>That's ${proj ? "build" : "full run"} <b>#${s.done}</b> of <b>${esc(cur.title)}</b>.</p>
@@ -2192,6 +2201,12 @@ function hl(src, mark = "") {
     else { CALL.lastIndex = TOK.lastIndex; cls = CALL.test(src) ? "f" : "v"; }
     if (id && id === mark) cls += " mk";
     if (id) prev = id;
+    // Inside an f-string, outline the marked name where it's used in {braces}.
+    if (str && mark && /^[rRbB]?[fF]/.test(str)) {
+      const re = new RegExp(`(?<![\\w.&])${mark}(?![\\w;])`, "g");
+      out += `<span class="s">` + t.split(/(\{[^{}]*\})/).map((p, k) => k % 2 ? esc(p).replace(re, `<span class="mk">${mark}</span>`) : esc(p)).join("") + `</span>`;
+      continue;
+    }
     out += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t);
   }
   return out + esc(src.slice(last));
@@ -2208,7 +2223,8 @@ function hlAttach(t) {
   const paint = () => { pre.innerHTML = hl(t.value, mark) + "\n "; sync(); };
   // Select a whole name (double-click it) to outline every place it's used.
   const pick = () => {
-    const s = t.value.slice(t.selectionStart, t.selectionEnd);
+    // Windows double-click also grabs the space after a word, so trim it off.
+    const s = t.value.slice(t.selectionStart, t.selectionEnd).trim();
     const m = /^[A-Za-z_]\w*$/.test(s) && !PYKW.has(s) ? s : "";
     if (m !== mark) { mark = m; paint(); }
   };
