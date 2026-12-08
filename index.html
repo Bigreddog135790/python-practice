@@ -115,11 +115,19 @@ textarea:focus-visible{outline:none;box-shadow:none}
 .wcard .art small.lvl{font-weight:800;border-radius:999px;padding:1px 9px;margin-top:4px;color:#14181d}
 .lvl.easy{background:#4cc38a}.lvl.medium{background:var(--yel)}.lvl.hard{background:#ff7b72}
 /* menu */
-.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:34px 20px;min-height:220px;border-radius:18px;background:var(--card);transition:transform .15s,box-shadow .15s,border-color .15s}
-.tile:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(20,40,70,.18);border-color:var(--blue2)}
+.menu{display:grid;grid-template-columns:1fr;gap:14px;max-width:980px;margin:6px auto 0}
+#resume{max-width:980px;margin:0 auto}
+.tile{position:relative;overflow:hidden;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:28px;padding:14px 40px;min-height:clamp(84px,calc((100vh - 380px) / 4),130px);border-radius:20px;background:var(--card);border:2px solid var(--line);transition:transform .22s cubic-bezier(.2,.8,.3,1.4),box-shadow .22s,border-color .22s}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(77,166,255,.28),transparent 70%);opacity:0;transition:opacity .22s}
+.tile>*{position:relative}
+.tile:hover,.tile:focus-visible{transform:translateX(10px) scale(1.02);border-color:var(--yel);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 4px rgba(255,214,51,.14)}
+.tile:hover::before,.tile:focus-visible::before{opacity:1}
+.tile:active{transform:translateX(6px) scale(.99)}
+.tile .ticon{width:56px;height:56px;flex:none;transition:transform .28s cubic-bezier(.2,.8,.3,1.6)}
+.tile:hover .ticon,.tile:focus-visible .ticon{transform:scale(1.18) rotate(-6deg)}
+@media (prefers-reduced-motion:reduce){.tile,.tile .ticon{transition:none}.tile:hover,.tile:hover .ticon{transform:none}}
 .tile .tg{background:#16191d;color:var(--yel);font:600 28px "Source Code Pro",monospace;border-radius:14px;padding:16px 24px}
-.tile h2{margin:0;font-size:24px;line-height:1.15}
+.tile h2{margin:0;font-size:26px;line-height:1.15}
 /* category page */
 .band{padding:0 max(5vw,16px)}
 .bandin{max-width:1240px;margin:auto;min-height:150px;display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:16px 0}
@@ -135,7 +143,7 @@ textarea:focus-visible{outline:none;box-shadow:none}
 .seg button:hover{background:rgba(255,255,255,.12)}
 .seg button[aria-current=page]{background:var(--yel);color:#1d1a05}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
-.tiles.levels{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.tiles.levels{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .wtile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:transform .15s,box-shadow .15s}
 .wtile:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(20,40,70,.18)}
 .wtile .tg{background:#16191d;color:var(--yel);font:600 20px "Source Code Pro",monospace;border-radius:12px;padding:12px 18px}
@@ -144,7 +152,7 @@ textarea:focus-visible{outline:none;box-shadow:none}
 .wtile .done{margin-top:-4px}
 .wtile .row{display:flex;gap:8px}
 .wtile .re{padding:0;width:44px;font-size:20px}
-.wtile.easy{border-top:5px solid #4cc38a}.wtile.medium{border-top:5px solid var(--yel)}.wtile.hard{border-top:5px solid #ff7b72}
+.wtile.easy{border-top:5px solid #4cc38a}.wtile.medium{border-top:5px solid var(--yel)}.wtile.hard{border-top:5px solid #ff7b72}.wtile.extreme{border-top:5px solid #c084fc}
 .levels .wtile{padding:30px 18px}
 .levels .wtile h3{font-size:26px}
 .wtile h3{font-size:20px}
@@ -1073,6 +1081,14 @@ print(digits, total)`, why:"`n % 10` is the last digit, and `n // 10` chops it o
 ]});
 
 /* Rep variations: rep 1 uses the original. Later reps swap these names and numbers everywhere in the step. */
+WS.push({ id:"bugs4", cat:"bugs", level:"Extreme", title:"Fix the Bugs: Extreme", blurb:"Subtle bugs that experienced coders miss.", steps:[
+ {"t": "Shared accounts", "x": "Two accounts, a saved copy of one, and three fee rules (1%, 2% and 5%). Every account should have its own history, the saved copy shouldn't change later, and each fee rule should use its own percent. There are 3 bugs and none of them crash.", "start": "def make_account(owner, history=[]):\n    return {\"owner\": owner, \"history\": history}\n\ndef deposit(acct, amount):\n    acct[\"history\"].append(amount)\n\ndef balance(acct):\n    return sum(acct[\"history\"])\n\ndef snapshot(acct):\n    return dict(acct)\n\ndef make_fee_rules():\n    rules = []\n    for pct in (1, 2, 5):\n        rules.append(lambda amt: amt * pct / 100)\n    return rules\n\nana = make_account(\"Ana\")\nben = make_account(\"Ben\")\ndeposit(ana, 100)\ndeposit(ben, 50)\nsaved = snapshot(ana)\ndeposit(ana, 25)\nprint(balance(ana), balance(ben), balance(saved))\nprint([f(200) for f in make_fee_rules()])", "sol": "def make_account(owner, history=None):\n    if history is None:\n        history = []\n    return {\"owner\": owner, \"history\": history}\n\ndef deposit(acct, amount):\n    acct[\"history\"].append(amount)\n\ndef balance(acct):\n    return sum(acct[\"history\"])\n\ndef snapshot(acct):\n    return {\"owner\": acct[\"owner\"], \"history\": list(acct[\"history\"])}\n\ndef make_fee_rules():\n    rules = []\n    for pct in (1, 2, 5):\n        rules.append(lambda amt, pct=pct: amt * pct / 100)\n    return rules\n\nana = make_account(\"Ana\")\nben = make_account(\"Ben\")\ndeposit(ana, 100)\ndeposit(ben, 50)\nsaved = snapshot(ana)\ndeposit(ana, 25)\nprint(balance(ana), balance(ben), balance(saved))\nprint([f(200) for f in make_fee_rules()])", "tests": [["Each new account should start with an empty history.", "make_account(\"X\")[\"history\"] == [] and make_account(\"Y\")[\"history\"] is not make_account(\"Z\")[\"history\"]"], ["A snapshot shouldn't change when the account changes later.", "snapshot(ana)[\"history\"] is not ana[\"history\"]"], ["`make_fee_rules()` should charge 1, 2 and 5 on 100.", "[f(100) for f in make_fee_rules()] == [1.0, 2.0, 5.0]"], ["The console should show `125 50 100` then `[2.0, 4.0, 10.0]`.", "lines == [\"125 50 100\", \"[2.0, 4.0, 10.0]\"]"]]},
+ {"t": "Binary search", "x": "`find` returns the index of a value in a sorted list, or -1. `first_at_least` returns the leftmost index whose value is at least the target. `count_between` uses it to count values in a range. There are 3 bugs. One of them hangs the program.", "start": "def find(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid\n        else:\n            hi = mid - 1\n    return -1\n\ndef first_at_least(nums, target):\n    # Leftmost index where nums[i] >= target (len(nums) if none).\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] <= target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\ndef count_between(nums, a, b):\n    # How many values are in a..b, both ends included.\n    return first_at_least(nums, b + 1) - first_at_least(nums, a)\n\ndata = [2, 4, 4, 4, 7, 9, 12]\nprint(find(data, 12), find(data, 2), find(data, 5))\nprint(first_at_least(data, 4), first_at_least(data, 13))\nprint(count_between(data, 4, 9))", "sol": "def find(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\ndef first_at_least(nums, target):\n    # Leftmost index where nums[i] >= target (len(nums) if none).\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\ndef count_between(nums, a, b):\n    # How many values are in a..b, both ends included.\n    return first_at_least(nums, b + 1) - first_at_least(nums, a)\n\ndata = [2, 4, 4, 4, 7, 9, 12]\nprint(find(data, 12), find(data, 2), find(data, 5))\nprint(first_at_least(data, 4), first_at_least(data, 13))\nprint(count_between(data, 4, 9))", "tests": [["`find` should find every value in the list.", "all(find(data, v) == data.index(v) or data[find(data, v)] == v for v in data)"], ["`find` should return -1 for missing values, including ones past either end.", "all(find(data, v) == -1 for v in (0, 1, 5, 13, 100)) and find([], 3) == -1"], ["`first_at_least(data, 4)` should be `1`, the leftmost 4.", "first_at_least(data, 4) == 1 and first_at_least(data, 5) == 4 and first_at_least(data, 0) == 0"], ["`count_between(data, 4, 9)` should be `5`.", "count_between(data, 4, 9) == 5 and count_between(data, 5, 6) == 0"], ["The console should show `6 0 -1`, `1 7` and `5`.", "lines == [\"6 0 -1\", \"1 7\", \"5\"]"]]},
+ {"t": "LRU cache", "x": "A least-recently-used cache. Reading or writing a key makes it the most recent. When it goes over capacity, the least recent key is dropped. Python dictionaries remember insertion order. There are 3 bugs.", "start": "class LRUCache:\n    \"\"\"Keeps the most recently used keys. When full, drops the least recently used.\"\"\"\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        return self.data[key]\n\n    def put(self, key, value):\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            oldest = list(self.data)[-1]\n            del self.data[oldest]\n\ncache = LRUCache(2)\ncache.put(1, \"one\")\ncache.put(2, \"two\")\nprint(cache.get(1))\ncache.put(3, \"three\")\nprint(cache.get(2), cache.get(3))\ncache.put(1, \"uno\")\ncache.put(4, \"four\")\nprint(cache.get(1), cache.get(3), cache.get(4))", "sol": "class LRUCache:\n    \"\"\"Keeps the most recently used keys. When full, drops the least recently used.\"\"\"\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        if key in self.data:\n            self.data.pop(key)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            oldest = next(iter(self.data))\n            del self.data[oldest]\n\ncache = LRUCache(2)\ncache.put(1, \"one\")\ncache.put(2, \"two\")\nprint(cache.get(1))\ncache.put(3, \"three\")\nprint(cache.get(2), cache.get(3))\ncache.put(1, \"uno\")\ncache.put(4, \"four\")\nprint(cache.get(1), cache.get(3), cache.get(4))", "tests": [["Reading a key should make it the most recent.", "(lambda c: (c.put(\"a\", 1), c.put(\"b\", 2), c.get(\"a\"), c.put(\"c\", 3), c.get(\"b\"), c.get(\"a\"))[4:])(LRUCache(2)) == (-1, 1)"], ["Overwriting a key should make it the most recent.", "(lambda c: (c.put(\"a\", 1), c.put(\"b\", 2), c.put(\"a\", 9), c.put(\"c\", 3), c.get(\"b\"), c.get(\"a\"))[4:])(LRUCache(2)) == (-1, 9)"], ["The newest key should never be the one dropped.", "(lambda c: (c.put(\"a\", 1), c.put(\"b\", 2), c.get(\"b\"))[2])(LRUCache(1)) == 2"], ["The console should show `one`, `-1 three` and `uno -1 four`.", "lines == [\"one\", \"-1 three\", \"uno -1 four\"]"]]},
+ {"t": "Merge meetings", "x": "`merge` combines overlapping or touching time ranges into as few as possible, and must not change the list it's given. `busy_hours` adds up the merged ranges. There are 3 bugs.", "start": "def merge(intervals):\n    \"\"\"Merge overlapping or touching [start, end] ranges. Don't change the input.\"\"\"\n    merged = []\n    for iv in intervals:\n        start, end = iv\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = end\n        else:\n            merged.append(iv)\n    return merged\n\ndef busy_hours(bookings):\n    return sum(end - start for start, end in merge(bookings))\n\nbookings = [[13, 15], [9, 10], [9, 12], [10, 11], [16, 17], [15, 16]]\nprint(merge(bookings))\nprint(busy_hours(bookings))\nprint(bookings[0], bookings[2])", "sol": "def merge(intervals):\n    \"\"\"Merge overlapping or touching [start, end] ranges. Don't change the input.\"\"\"\n    merged = []\n    for iv in sorted(intervals):\n        start, end = iv\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n\ndef busy_hours(bookings):\n    return sum(end - start for start, end in merge(bookings))\n\nbookings = [[13, 15], [9, 10], [9, 12], [10, 11], [16, 17], [15, 16]]\nprint(merge(bookings))\nprint(busy_hours(bookings))\nprint(bookings[0], bookings[2])", "tests": [["`merge` should work on unsorted input.", "merge([[8, 10], [1, 3], [2, 6], [15, 18]]) == [[1, 6], [8, 10], [15, 18]]"], ["A range inside another shouldn't shrink it.", "merge([[1, 10], [2, 3]]) == [[1, 10]]"], ["`merge` shouldn't change its input.", "(lambda d: (merge(d), d)[1])([[5, 6], [1, 4], [2, 5]]) == [[5, 6], [1, 4], [2, 5]]"], ["The console should show `[[9, 12], [13, 17]]`, `7` and `[13, 15] [9, 12]`.", "lines == [\"[[9, 12], [13, 17]]\", \"7\", \"[13, 15] [9, 12]\"]"]]},
+ {"t": "Shortest route", "x": "Dijkstra's algorithm finds the cheapest distance from A to every town, and `path_to` rebuilds the route. Town E has no roads leading out. There are 3 bugs.", "start": "import heapq\n\ndef shortest(graph, start):\n    \"\"\"Dijkstra: cheapest distance from start to every reachable node.\"\"\"\n    dist = {start: 0}\n    prev = {start: None}\n    heap = [(0, start)]\n    done = set()\n    while heap:\n        d, node = heapq.heappop(heap)\n        if node in done:\n            continue\n        done.add(node)\n        for nxt, w in graph[node].items():\n            nd = d + w\n            if nxt not in dist:\n                dist[nxt] = nd\n                prev[nxt] = node\n                heapq.heappush(heap, (nd, nxt))\n    return dist, prev\n\ndef path_to(prev, end):\n    path = []\n    while end is not None:\n        path.append(end)\n        end = prev.get(end)\n    path = path.reverse()\n    return path\n\nroads = {\n    \"A\": {\"B\": 1, \"C\": 4},\n    \"B\": {\"C\": 2, \"D\": 6},\n    \"C\": {\"D\": 3},\n    \"D\": {\"E\": 1},\n}\ndist, prev = shortest(roads, \"A\")\nprint(dist)\nprint(\" -> \".join(path_to(prev, \"E\")))", "sol": "import heapq\n\ndef shortest(graph, start):\n    \"\"\"Dijkstra: cheapest distance from start to every reachable node.\"\"\"\n    dist = {start: 0}\n    prev = {start: None}\n    heap = [(0, start)]\n    done = set()\n    while heap:\n        d, node = heapq.heappop(heap)\n        if node in done:\n            continue\n        done.add(node)\n        for nxt, w in graph.get(node, {}).items():\n            nd = d + w\n            if nxt not in dist or nd < dist[nxt]:\n                dist[nxt] = nd\n                prev[nxt] = node\n                heapq.heappush(heap, (nd, nxt))\n    return dist, prev\n\ndef path_to(prev, end):\n    path = []\n    while end is not None:\n        path.append(end)\n        end = prev.get(end)\n    path.reverse()\n    return path\n\nroads = {\n    \"A\": {\"B\": 1, \"C\": 4},\n    \"B\": {\"C\": 2, \"D\": 6},\n    \"C\": {\"D\": 3},\n    \"D\": {\"E\": 1},\n}\ndist, prev = shortest(roads, \"A\")\nprint(dist)\nprint(\" -> \".join(path_to(prev, \"E\")))", "tests": [["A town with no roads out shouldn't crash it.", "shortest({\"X\": {\"Y\": 2}}, \"X\")[0] == {\"X\": 0, \"Y\": 2}"], ["A cheaper route found later should win.", "shortest({\"S\": {\"T\": 10, \"U\": 1}, \"U\": {\"T\": 1}}, \"S\")[0][\"T\"] == 2"], ["`path_to` should return the route as a list from start to end.", "path_to({\"S\": None, \"U\": \"S\", \"T\": \"U\"}, \"T\") == [\"S\", \"U\", \"T\"]"], ["The console should show the distances and `A -> B -> C -> D -> E`.", "lines == [\"{'A': 0, 'B': 1, 'C': 3, 'D': 6, 'E': 7}\", \"A -> B -> C -> D -> E\"]"]]},
+ {"t": "Score report", "x": "`clean` drops negative scores, `average` ignores anything over 100, and the average is shown rounded with halves going up. There are 3 bugs. Python has its own opinion about rounding.", "start": "def clean(scores):\n    \"\"\"Drop negative scores. Don't change the list passed in.\"\"\"\n    for s in scores:\n        if s < 0:\n            scores.remove(s)\n    return scores\n\ndef average(scores):\n    valid = (s for s in scores if s <= 100)\n    total = sum(valid)\n    count = len(valid)\n    return total / count\n\ndef round_half_up(x):\n    # 82.5 -> 83, 82.4 -> 82\n    return round(x)\n\nraw = [90, -1, -5, 75, 101, 85, 80]\nscores = clean(raw)\navg = average(scores)\nprint(scores)\nprint(avg, round_half_up(avg))\nprint(len(raw))", "sol": "def clean(scores):\n    \"\"\"Drop negative scores. Don't change the list passed in.\"\"\"\n    return [s for s in scores if s >= 0]\n\ndef average(scores):\n    valid = [s for s in scores if s <= 100]\n    total = sum(valid)\n    count = len(valid)\n    return total / count\n\ndef round_half_up(x):\n    # 82.5 -> 83, 82.4 -> 82\n    return int(x + 0.5)\n\nraw = [90, -1, -5, 75, 101, 85, 80]\nscores = clean(raw)\navg = average(scores)\nprint(scores)\nprint(avg, round_half_up(avg))\nprint(len(raw))", "tests": [["`clean` should remove every negative, even ones next to each other.", "clean([-1, -2, 3, -4, -5]) == [3]"], ["`clean` shouldn't change the list passed in.", "(lambda d: (clean(d), d)[1])([1, -1, -2]) == [1, -1, -2]"], ["`average([80, 85, 200])` should be `82.5`.", "average([80, 85, 200]) == 82.5"], ["Halves should round up: `round_half_up(82.5)` is `83`, and `round_half_up(0.5)` is `1`.", "round_half_up(82.5) == 83 and round_half_up(0.5) == 1 and round_half_up(2.4) == 2"], ["The console should show `[90, 75, 101, 85, 80]`, `82.5 83` and `7`.", "lines == [\"[90, 75, 101, 85, 80]\", \"82.5 83\", \"7\"]"]]}
+]});
 /* Guided projects: one bigger program per project. */
 WS.push({ id:"budget", cat:"projects", reps:1, title:"Build a Budget Tracker", blurb:"Track spending, totals by category and budget warnings.", steps:[
  {"t": "Set a budget", "x": "You're building a tracker that adds up what you spend and warns you before you run out. Start with the data: create `budget = 500` and an empty list `expenses = []`.", "tests": [["`budget` should be `500`.", "budget == 500"], ["`expenses` should be an empty list.", "expenses == []"]], "sol": "budget = 500\nexpenses = []"},
@@ -1163,7 +1179,9 @@ const view = (w, i, rep) => {
   const predict = s.code != null;
   return { t: s.t, predict, varied: !!m,
     x: predict ? "Read the code on the right. What will it print? Type the exact output below, one line for each line it prints." : f(s.x),
-    tests: [...(s.tests || []).map(t => [f(t[0]), f(t[1])]), ...(!predict && /print\(/.test(s.sol || "") ? [["Let Python work out the results. Don't type them in yourself.", "_nohard"]] : [])], sol: f(s.sol), code: f(s.code), why: f(s.why),
+    tests: [...(s.tests || []).map(t => [f(t[0]), f(t[1])]),
+      ...(!predict && (s.start != null || i > 0) ? [[s.start != null ? "Fix the code you were given. Don't delete it and start over." : "Build on the code from the last step. Don't delete it.", "_kept"]] : []),
+      ...(!predict && /print\(/.test(s.sol || "") ? [["Let Python work out the results. Don't type them in yourself.", "_nohard"]] : [])], sol: f(s.sol), code: f(s.code), why: f(s.why),
     start: predict ? f(s.code) : s.start != null ? f(s.start) : i ? f(w.steps[i - 1].sol) : "" };
 };
 
@@ -1172,7 +1190,7 @@ import sys, io, re, time, ast
 class _Timeout(Exception): pass
 def _no_input(*a):
     raise RuntimeError("input() isn't available here. Assign a value directly instead.")
-def _check(src, tests, ref=None):
+def _check(src, tests, ref=None, start=None):
     buf = io.StringIO()
     g = {"__name__": "__main__", "input": _no_input}
     old = sys.stdout
@@ -1206,13 +1224,18 @@ def _check(src, tests, ref=None):
     code = "\\n".join(re.sub(r"#.*", "", l) for l in src.splitlines())
     results = []
     hard = []
+    gone = []
     if err is None:
         try:
             hard = _hardcoded(src, ref) if ref and ref != src else []
         except Exception:
             hard = []
+        try:
+            gone = _gone(src, ref, start) if ref and start else []
+        except Exception:
+            gone = []
         env = dict(g)
-        env.update(_src=src, _out=out, re=re, code=code, _nohard=not hard,
+        env.update(_src=src, _out=out, re=re, code=code, _nohard=not hard, _kept=not gone,
                    lines=[l.strip() for l in out.splitlines()],
                    has=lambda p: re.search(p, code, re.M) is not None)
         for t in tests:
@@ -1220,7 +1243,22 @@ def _check(src, tests, ref=None):
                 results.append(bool(eval(t, env)))
             except Exception:
                 results.append(False)
-    return {"out": out, "err": err, "results": results, "hard": hard[:3]}
+    return {"out": out, "err": err, "results": results, "hard": hard[:3], "gone": gone[:2] if err is None else []}
+
+def _norm(l):
+    return "".join(re.sub(r"#.*", "", l).replace("'", '"').split())
+def _gone(src, ref, start):
+    # Lines the learner was given that the solution keeps unchanged. Deleting
+    # many of them means the program was replaced, not fixed or extended.
+    keep = set(_norm(l) for l in start.splitlines()) & set(_norm(l) for l in ref.splitlines())
+    keep.discard("")
+    have = set(_norm(l) for l in src.splitlines())
+    gone = []
+    for l in start.splitlines():
+        n = _norm(l)
+        if n in keep and n not in have and l.strip() not in gone:
+            gone.append(l.strip())
+    return gone if len(gone) >= 2 and len(gone) > 0.25 * len(keep) else []
 
 _REFOUT = {}
 _NUM = re.compile(r"-?[0-9]+(?:[.][0-9]+)?")
@@ -1303,12 +1341,13 @@ pyReady.then(() => { $("pyStatus").textContent = "Python is ready"; $("pyStatus"
        .catch(e => { $("pyStatus").textContent = "Python failed to load. Check your internet."; $("pyStatus").className = "status no"; $("runStatus").textContent = "Python failed to load"; });
 $("runStatus").textContent = "Loading Python…";
 
-async function pyRun(src, tests, ref) {
+async function pyRun(src, tests, ref, start) {
   await pyReady;
   py.globals.set("_SRC", src);
   py.globals.set("_TESTS", py.toPy(tests));
   py.globals.set("_REF", ref || null);
-  const r = py.runPython("_check(_SRC, _TESTS, _REF)");
+  py.globals.set("_START", start || null);
+  const r = py.runPython("_check(_SRC, _TESTS, _REF, _START)");
   const o = r.toJs({ dict_converter: Object.fromEntries });
   r.destroy();
   return o;
@@ -1459,7 +1498,7 @@ print(nums[2])
 };
 /* Which note each step links to, one letter per step (the last letter covers any extra steps). */
 const TOPIC = { greeting: "vvvssnss", tips: "n", username: "ssssssssii", shopping: "lllflfsi", movies: "lllllillf",
-  countdown: "vwwfffww", grades: "FiiiilfF", words: "ssddddd", predict: "vsnsfilwFdwv", predict2: "sFslwdfF", predict3: "lwFsFw", bugs: "e", bugs2: "e", bugs3: "e",
+  countdown: "vwwfffww", grades: "FiiiilfF", words: "ssddddd", predict: "vsnsfilwFdwv", predict2: "sFslwdfF", predict3: "lwFsFw", bugs: "e", bugs2: "e", bugs3: "e", bugs4: "e",
   budget: "vFlFnnifFdFFl", todo: "lFlfiFiFFsiil", adventure: "ddFFfdiFiiiw", quiz: "llflFisnnFFdd" };
 const noteFor = (id, i) => { const s = TOPIC[id] || "e"; return s[Math.min(i, s.length - 1)]; };
 function openNote(k) {
@@ -1505,6 +1544,7 @@ const LOOK = {
   predict2: { g: "→ ??", c: ["nested loops", "functions", "building strings"] },
   bugs3: { g: "✗ ✗ ✗", c: ["25-line projects", "3 bugs each", "logic bugs"] },
   predict3: { g: "→ ???", c: ["shared lists", "break + continue", "digits"] },
+  bugs4: { g: "", c: ["mutable defaults", "closures", "binary search", "LRU cache", "Dijkstra", "rounding"] },
   budget: { g: "", c: ["dictionaries", "functions", "loops", ":.2f"] },
   todo: { g: "", c: ["lists of dicts", "functions", "split", "commands"] },
   adventure: { g: "", c: ["nested dicts", "functions", "game loop", "join"] },
@@ -1545,7 +1585,7 @@ function renderHome() {
   const c = CATS.find(x => x.id === page);
   $("sideNav").innerHTML = CATS.map(x => `<button data-nav="${x.id}"${x.id === page ? ` aria-current="page"` : ""}>${x.name}</button>`).join("");
   $("catTitle").textContent = c.name;
-  const LV = ["Easy", "Medium", "Hard"];
+  const LV = ["Easy", "Medium", "Hard", "Extreme"];
   const shown = inCat(page).sort((a, b) => a.level && b.level ? LV.indexOf(a.level) - LV.indexOf(b.level) : 0);
   $("cards").classList.toggle("levels", page !== "build");
   $("cards").innerHTML = shown.map((w, n) => {
@@ -1672,16 +1712,22 @@ async function check(runOnly) {
       return;
     }
     const tests = v.tests;
-    const r = await pyRun($("code").value, runOnly ? [] : tests.map(t => t[1]), runOnly ? null : v.sol);
+    const r = await pyRun($("code").value, runOnly ? [] : tests.map(t => t[1]), runOnly ? null : v.sol, runOnly ? null : v.start);
     showOutput(r);
     if (runOnly) return;
     const lis = $("tests").children;
-    tests.forEach((_, i) => { lis[i].className = r.err ? "fail" : (r.results[i] ? "pass" : "fail"); });
+    // If the code was deleted or the answers typed in, matching output means nothing: show no green ticks.
+    const shortcut = !r.err && tests.some((t, i) => (t[1] === "_kept" || t[1] === "_nohard") && !r.results[i]);
+    tests.forEach((_, i) => { lis[i].className = r.err || shortcut ? "fail" : (r.results[i] ? "pass" : "fail"); });
     if (r.err) { $("feedback").innerHTML = `<div class="hint">Your code has an error. Read the message in the console, fix it, and check again.</div>`; return; }
-    const fi = r.results.findIndex(x => !x);
+    // Shortcut checks (deleted the given code, typed in answers) explain themselves first.
+    let fi = tests.findIndex((t, i) => (t[1] === "_kept" || t[1] === "_nohard") && !r.results[i]);
+    if (fi < 0) fi = r.results.findIndex(x => !x);
     if (fi >= 0) {
       const typed = tests[fi][1] === "_nohard" && r.hard && r.hard.length
-        ? ` Your code has ${r.hard.map(x => "`" + x + "`").join(", ")} typed in. Change it so Python works ${r.hard.length > 1 ? "those" : "that"} out from your variables.` : "";
+        ? ` Your code has ${r.hard.map(x => "`" + x + "`").join(", ")} typed in. Change it so Python works ${r.hard.length > 1 ? "those" : "that"} out from your variables.`
+        : tests[fi][1] === "_kept" && r.gone && r.gone.length
+        ? ` Lines like ${r.gone.map(x => "`" + x + "`").join(" and ")} are missing. Click Reset step to get the code back.` : "";
       $("feedback").innerHTML = `<div class="hint"><b>Hint:</b> ${md(tests[fi][0] + typed)}</div>`; return;
     }
     passed();
