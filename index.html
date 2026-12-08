@@ -137,6 +137,8 @@ textarea:focus-visible{outline:none;box-shadow:none}
 .ticon{width:60px;height:60px;color:var(--yel)}
 .ticon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .wtile .cnt{font-size:14px;color:var(--mut);margin-top:-6px}
+.home{display:inline-flex;align-items:center;gap:8px}
+.home svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .back{min-height:40px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
 .seg{display:flex;gap:4px;background:rgba(0,0,0,.2);padding:4px;border-radius:12px}
 .seg button{min-height:38px;padding:0 14px;background:transparent;border:0;color:#fff;font-size:15px}
@@ -168,8 +170,12 @@ textarea[readonly]{cursor:default}
 .hlw>textarea{position:relative;z-index:1;background:transparent!important;color:transparent;caret-color:#e6edf3;-webkit-text-fill-color:transparent}
 .hlw>textarea::selection{background:rgba(88,166,255,.35)}
 .hl{position:absolute;inset:0;margin:0;overflow:hidden;pointer-events:none;white-space:pre;tab-size:4;color:#e6edf3;background:none;border-radius:0}
-.hl .k,.hlc .k{color:#ff7b72}.hl .s,.hlc .s{color:#a5d6ff}.hl .n,.hlc .n{color:#79c0ff}.hl .c,.hlc .c{color:#8b949e;font-style:italic}
-.hl .f,.hlc .f{color:#d2a8ff}.hl .b,.hlc .b{color:#ffa657}
+.acts kbd{display:inline-block;margin-left:8px;padding:1px 6px;border:1px solid currentColor;border-radius:5px;font:600 11px/1.4 "Source Code Pro",monospace;opacity:.6;vertical-align:1px}
+/* Code colours, VS Code Dark+ style */
+.hl,.hlc{color:#d4d4d4}
+.hl .k,.hlc .k{color:#c586c0}.hl .kc,.hlc .kc{color:#569cd6}.hl .s,.hlc .s{color:#ce9178}.hl .n,.hlc .n{color:#b5cea8}
+.hl .c,.hlc .c{color:#6a9955;font-style:italic}.hl .f,.hlc .f{color:#dcdcaa}.hl .t,.hlc .t{color:#4ec9b0}.hl .v,.hlc .v{color:#9cdcfe}
+.hl .mk{background:rgba(255,214,51,.22);outline:1px solid rgba(255,214,51,.5);border-radius:2px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:9}
 .modal>div{background:var(--bg);border-radius:18px;padding:28px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:14px;border-top:8px solid var(--yel)}
 .learn{align-self:flex-start;min-height:36px;padding:0 14px;border-radius:999px;background:transparent;border:1px solid var(--blue2);color:var(--blue2);font-size:14px}
@@ -211,7 +217,7 @@ textarea[readonly]{cursor:default}
 
 <div id="catv" hidden>
   <header class="hero band"><div class="bandin">
-    <div class="bl"><button class="back" id="toMenu">← Menu</button><h1 id="catTitle"></h1></div>
+    <div class="bl"><button class="back home" id="toMenu" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>Home</button><h1 id="catTitle"></h1></div>
     <nav class="seg" id="sideNav" aria-label="Sections"></nav>
   </div></header>
   <main class="wrap"><div class="tiles" id="cards"></div></main>
@@ -219,6 +225,7 @@ textarea[readonly]{cursor:default}
 
 <div id="shop" hidden>
   <nav class="bar">
+    <button class="home" id="homeBtn" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>Home</button>
     <button id="backBtn">← Workshops</button>
     <b id="wsTitle"></b>
     <div class="dots" id="dots"></div>
@@ -243,11 +250,11 @@ textarea[readonly]{cursor:default}
       <div class="tabs"><span>main.py</span><span id="runStatus" style="color:#9aa5b1;font-family:inherit"></span></div>
       <div class="ed"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea></div>
       <div class="acts">
-        <button class="pri" id="checkBtn">Check your code</button>
+        <button class="pri" id="checkBtn" title="Ctrl+Enter">Check your code <kbd>Ctrl ↵</kbd></button>
         <span class="btns" id="nextActs"></span>
-        <button id="runBtn">Run</button>
+        <button id="runBtn" title="Shift+Enter">Run <kbd>Shift ↵</kbd></button>
         <button id="resetBtn">Reset step</button>
-        <span class="small" id="keyHint">Ctrl+Enter to check</span>
+        <span class="small" id="keyHint" hidden></span>
       </div>
       <div class="con" id="con"><span class="m">Output will show here.</span></div>
     </section>
@@ -1647,6 +1654,7 @@ function goHome() {
   showCat(S.cat || "build");
 }
 $("backBtn").onclick = goHome;
+$("homeBtn").onclick = () => { cur = null; $("shop").hidden = true; $("modal").hidden = true; $("note").hidden = true; showMenu(); };
 
 const st = () => wsState(cur.id);
 const V = () => view(cur, st().step, st().rep);
@@ -1669,7 +1677,7 @@ function renderStep() {
   $("guessBox").hidden = !sp.predict;
   $("tests").hidden = sp.predict;
   $("runBtn").hidden = sp.predict;
-  $("checkBtn").textContent = sp.predict ? "Check prediction" : "Check your code";
+  $("checkBtn").innerHTML = (sp.predict ? "Check prediction" : "Check your code") + " <kbd>Ctrl ↵</kbd>";
   ta.readOnly = sp.predict;
   $("guess").value = sp.predict ? (s.draft ?? "") : "";
   $("repLabel").textContent = R === 1 ? (s.rep ? "Extra run" : "") : s.rep < R ? `Rep ${s.rep + 1} of ${R}` : `Bonus rep ${s.rep + 1 - R}`;
@@ -1759,11 +1767,12 @@ function passed(extra = "") {
     $("feedback").innerHTML = `<div class="win">Step mastered: ${R} of ${R} reps.${extra}</div>`;
     $("nextActs").innerHTML = `<button class="pri" data-a="skip">${last ? "Finish workshop" : "Next step →"}</button><button data-a="again">One more rep</button>`;
   }
-  $("checkBtn").hidden = true; $("keyHint").textContent = "Enter to continue";
+  $("checkBtn").hidden = true;
+  $("nextActs").querySelector(".pri").insertAdjacentHTML("beforeend", " <kbd>Ctrl ↵</kbd>");
   $("nextActs").querySelector(".pri").focus();
 }
 
-function clearNext() { $("nextActs").innerHTML = ""; $("checkBtn").hidden = false; $("keyHint").textContent = "Ctrl+Enter to check"; }
+function clearNext() { $("nextActs").innerHTML = ""; $("checkBtn").hidden = false; }
 $("nextActs").addEventListener("click", e => {
   const a = e.target.closest("button")?.dataset.a; if (!a) return;
   const s = st();
@@ -1798,8 +1807,14 @@ $("checkBtn").onclick = () => check(false);
 $("runBtn").onclick = () => check(true);
 $("resetBtn").onclick = () => { st().draft = null; save(); setCode(starter()); $("guess").value = ""; $("feedback").innerHTML = ""; clearNext(); for (const li of $("tests").children) li.className = ""; $("con").innerHTML = `<span class="m">Output will show here.</span>`; focusWork(); };
 $("guess").addEventListener("input", () => { if (cur) { st().draft = $("guess").value; save(); } });
-$("guess").addEventListener("keydown", e => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const nx = $("nextActs").querySelector(".pri"); if (nx) nx.click(); else check(false); }
+/* Shortcuts on a step: Ctrl+Enter checks (or goes on after a pass), Shift+Enter runs. */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || $("shop").hidden || !$("note").hidden || !$("modal").hidden) return;
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault(); const nx = $("nextActs").querySelector(".pri"); if (nx) nx.click(); else check(false);
+  } else if (e.shiftKey && !$("runBtn").hidden && e.target !== $("guess")) {
+    e.preventDefault(); check(true);
+  }
 });
 
 /* ---------- Syntax highlighting ---------- */
@@ -1807,7 +1822,10 @@ const PYKW = new Set("and as assert async await break class continue def del eli
 const PYCONST = new Set(["True", "False", "None"]);
 const PYBI = new Set("print len range int float str bool list dict set tuple type input round sum min max abs sorted reversed enumerate zip open isinstance map filter any all".split(" "));
 const TOK = /(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
-function hl(src) {
+const PYTYPES = new Set("int float str bool list dict set tuple object Exception".split(" "));
+const CALL = /\s*\(/y;
+/* mark: a name to outline everywhere it appears (double-clicked in the editor). */
+function hl(src, mark = "") {
   let out = "", last = 0, m, prev = "";
   TOK.lastIndex = 0;
   while ((m = TOK.exec(src))) {
@@ -1815,10 +1833,12 @@ function hl(src) {
     const [t, com, str, num, id] = m;
     let cls = "";
     if (com) cls = "c"; else if (str) cls = "s"; else if (num) cls = "n";
+    else if (PYCONST.has(id) || id === "def" || id === "class" || id === "lambda") cls = "kc";
     else if (PYKW.has(id)) cls = "k";
-    else if (PYCONST.has(id)) cls = "n";
-    else if (prev === "def" || prev === "class") cls = "f";
-    else if (PYBI.has(id) && src[TOK.lastIndex] === "(") cls = "b";
+    else if (prev === "class" || (PYTYPES.has(id) && src[m.index - 1] !== ".")) cls = "t";
+    else if (prev === "def") cls = "f";
+    else { CALL.lastIndex = TOK.lastIndex; cls = CALL.test(src) ? "f" : "v"; }
+    if (id && id === mark) cls += " mk";
     if (id) prev = id;
     out += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t);
   }
@@ -1832,8 +1852,16 @@ function hlAttach(t) {
   const cs = getComputedStyle(t);
   for (const k of ["fontSize", "lineHeight", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "letterSpacing"]) pre.style[k] = cs[k];
   const sync = () => { pre.scrollTop = t.scrollTop; pre.scrollLeft = t.scrollLeft; };
-  const paint = () => { pre.innerHTML = hl(t.value) + "\n "; sync(); };
-  t.addEventListener("input", paint); t.addEventListener("scroll", sync);
+  let mark = "";
+  const paint = () => { pre.innerHTML = hl(t.value, mark) + "\n "; sync(); };
+  // Select a whole name (double-click it) to outline every place it's used.
+  const pick = () => {
+    const s = t.value.slice(t.selectionStart, t.selectionEnd);
+    const m = /^[A-Za-z_]\w*$/.test(s) && !PYKW.has(s) ? s : "";
+    if (m !== mark) { mark = m; paint(); }
+  };
+  t.addEventListener("input", () => { mark = ""; paint(); }); t.addEventListener("scroll", sync);
+  for (const ev of ["select", "mouseup", "keyup"]) t.addEventListener(ev, pick);
   paint();
   return paint;
 }
@@ -1847,7 +1875,7 @@ function insert(text) { if (!document.execCommand("insertText", false, text)) { 
 ta.addEventListener("input", () => { gutter(); if (cur && !ta.readOnly) { st().draft = ta.value; save(); } });
 ta.addEventListener("scroll", () => { $("gut").scrollTop = ta.scrollTop; });
 ta.addEventListener("keydown", e => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const nx = $("nextActs").querySelector(".pri"); if (nx) nx.click(); else check(false); return; }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey || e.shiftKey)) return; // handled by the page shortcuts
   if (ta.readOnly) return;
   const v = ta.value, p = ta.selectionStart;
   const ls = v.lastIndexOf("\n", p - 1) + 1, line = v.slice(ls, p);
