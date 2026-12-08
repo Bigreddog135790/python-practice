@@ -155,6 +155,13 @@ textarea:focus-visible{outline:none;box-shadow:none}
 .tag{display:inline-block;margin-left:8px;background:var(--yel);color:#1d1a05;font-weight:700;font-size:12px;border-radius:999px;padding:1px 9px}
 .why{margin-top:6px;font-weight:400}
 textarea[readonly]{cursor:default}
+.hlw{position:relative;min-width:0;background:#16191d}
+.ed .hlw{flex:1;display:flex}
+.hlw>textarea{position:relative;z-index:1;background:transparent!important;color:transparent;caret-color:#e6edf3;-webkit-text-fill-color:transparent}
+.hlw>textarea::selection{background:rgba(88,166,255,.35)}
+.hl{position:absolute;inset:0;margin:0;overflow:hidden;pointer-events:none;white-space:pre;tab-size:4;color:#e6edf3;background:none;border-radius:0}
+.hl .k,.hlc .k{color:#ff7b72}.hl .s,.hlc .s{color:#a5d6ff}.hl .n,.hlc .n{color:#79c0ff}.hl .c,.hlc .c{color:#8b949e;font-style:italic}
+.hl .f,.hlc .f{color:#d2a8ff}.hl .b,.hlc .b{color:#ffa657}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:9}
 .modal>div{background:var(--bg);border-radius:18px;padding:28px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:14px;border-top:8px solid var(--yel)}
 .learn{align-self:flex-start;min-height:36px;padding:0 14px;border-radius:999px;background:transparent;border:1px solid var(--blue2);color:var(--blue2);font-size:14px}
@@ -1156,16 +1163,16 @@ const view = (w, i, rep) => {
   const predict = s.code != null;
   return { t: s.t, predict, varied: !!m,
     x: predict ? "Read the code on the right. What will it print? Type the exact output below, one line for each line it prints." : f(s.x),
-    tests: (s.tests || []).map(t => [f(t[0]), f(t[1])]), sol: f(s.sol), code: f(s.code), why: f(s.why),
+    tests: [...(s.tests || []).map(t => [f(t[0]), f(t[1])]), ...(!predict && /print\(/.test(s.sol || "") ? [["Let Python work out the results. Don't type them in yourself.", "_nohard"]] : [])], sol: f(s.sol), code: f(s.code), why: f(s.why),
     start: predict ? f(s.code) : s.start != null ? f(s.start) : i ? f(w.steps[i - 1].sol) : "" };
 };
 
 const HARNESS = `
-import sys, io, re, time
+import sys, io, re, time, ast
 class _Timeout(Exception): pass
 def _no_input(*a):
     raise RuntimeError("input() isn't available here. Assign a value directly instead.")
-def _check(src, tests):
+def _check(src, tests, ref=None):
     buf = io.StringIO()
     g = {"__name__": "__main__", "input": _no_input}
     old = sys.stdout
@@ -1198,9 +1205,14 @@ def _check(src, tests):
     out = buf.getvalue()[:20000]
     code = "\\n".join(re.sub(r"#.*", "", l) for l in src.splitlines())
     results = []
+    hard = []
     if err is None:
+        try:
+            hard = _hardcoded(src, ref) if ref and ref != src else []
+        except Exception:
+            hard = []
         env = dict(g)
-        env.update(_src=src, _out=out, re=re, code=code,
+        env.update(_src=src, _out=out, re=re, code=code, _nohard=not hard,
                    lines=[l.strip() for l in out.splitlines()],
                    has=lambda p: re.search(p, code, re.M) is not None)
         for t in tests:
@@ -1208,7 +1220,56 @@ def _check(src, tests):
                 results.append(bool(eval(t, env)))
             except Exception:
                 results.append(False)
-    return {"out": out, "err": err, "results": results}
+    return {"out": out, "err": err, "results": results, "hard": hard[:3]}
+
+_REFOUT = {}
+_NUM = re.compile(r"-?[0-9]+(?:[.][0-9]+)?")
+def _ref_out(ref):
+    if ref not in _REFOUT:
+        r = _check(ref, [])
+        _REFOUT[ref] = r["out"] if r["err"] is None else ""
+    return _REFOUT[ref]
+def _lits(src):
+    strs, nums = [], set()
+    for n in ast.walk(ast.parse(src)):
+        if isinstance(n, ast.Constant):
+            v = n.value
+            if isinstance(v, str):
+                strs.append(v)
+                nums.update(t.lstrip("-") for t in _NUM.findall(v))
+            elif isinstance(v, (int, float)) and not isinstance(v, bool):
+                nums.add(str(v))
+    return strs, nums
+def _hardcoded(src, ref):
+    # Results the reference solution works out (they appear in its output but
+    # not as literals in its code) should not be typed into the learner's code.
+    out = _ref_out(ref)
+    if not out:
+        return []
+    rstrs, rnums = _lits(ref)
+    rlines = set()
+    for s in rstrs:
+        rlines.update(l.strip() for l in s.splitlines())
+        rlines.add(s.strip())
+    olines = [l.strip() for l in out.splitlines() if l.strip()]
+    clines = set(l for l in olines if l not in rlines)
+    cnums = set()
+    for l in olines:
+        for t in _NUM.findall(l):
+            t = t.lstrip("-")
+            if t not in rnums and len(t.replace(".", "")) >= 2:
+                cnums.add(t)
+    ustrs, unums = _lits(src)
+    hits = []
+    for s in ustrs:
+        for l in [s] + s.splitlines():
+            l = l.strip()
+            if l in clines and l not in hits:
+                hits.append(l)
+    for t in sorted(unums):
+        if t in cnums and not any(t in x for x in hits):
+            hits.append(t)
+    return hits
 `;
 
 const $ = id => document.getElementById(id);
@@ -1242,11 +1303,12 @@ pyReady.then(() => { $("pyStatus").textContent = "Python is ready"; $("pyStatus"
        .catch(e => { $("pyStatus").textContent = "Python failed to load. Check your internet."; $("pyStatus").className = "status no"; $("runStatus").textContent = "Python failed to load"; });
 $("runStatus").textContent = "Loading Python…";
 
-async function pyRun(src, tests) {
+async function pyRun(src, tests, ref) {
   await pyReady;
   py.globals.set("_SRC", src);
   py.globals.set("_TESTS", py.toPy(tests));
-  const r = py.runPython("_check(_SRC, _TESTS)");
+  py.globals.set("_REF", ref || null);
+  const r = py.runPython("_check(_SRC, _TESTS, _REF)");
   const o = r.toJs({ dict_converter: Object.fromEntries });
   r.destroy();
   return o;
@@ -1411,6 +1473,7 @@ function openNote(k) {
     <h3>Common mistakes</h3><ul>${n.m.map(t => `<li>${md(t)}</li>`).join("")}</ul>
     <a href="${n.url}" target="_blank" rel="noopener">More in the Python docs →</a>`;
   $("noteCode").value = n.ex;
+  hlAttach($("noteCode"));
   $("note").hidden = false;
   $("noteRun").focus();
 }
@@ -1561,7 +1624,7 @@ function renderStep() {
   $("stepTitle").textContent = sp.t;
   $("learnBtn").textContent = "Learn: " + NOTES[noteFor(cur.id, s.step)].t;
   $("stepText").innerHTML = `<p>${md(sp.x)}</p>`;
-  $("solCode").textContent = sp.sol || "";
+  $("solCode").innerHTML = hl(sp.sol || ""); $("solCode").classList.add("hlc");
   $("solBox").hidden = sp.predict;
   $("guessBox").hidden = !sp.predict;
   $("tests").hidden = sp.predict;
@@ -1609,14 +1672,18 @@ async function check(runOnly) {
       return;
     }
     const tests = v.tests;
-    const r = await pyRun($("code").value, runOnly ? [] : tests.map(t => t[1]));
+    const r = await pyRun($("code").value, runOnly ? [] : tests.map(t => t[1]), runOnly ? null : v.sol);
     showOutput(r);
     if (runOnly) return;
     const lis = $("tests").children;
     tests.forEach((_, i) => { lis[i].className = r.err ? "fail" : (r.results[i] ? "pass" : "fail"); });
     if (r.err) { $("feedback").innerHTML = `<div class="hint">Your code has an error. Read the message in the console, fix it, and check again.</div>`; return; }
     const fi = r.results.findIndex(x => !x);
-    if (fi >= 0) { $("feedback").innerHTML = `<div class="hint"><b>Hint:</b> ${md(tests[fi][0])}</div>`; return; }
+    if (fi >= 0) {
+      const typed = tests[fi][1] === "_nohard" && r.hard && r.hard.length
+        ? ` Your code has ${r.hard.map(x => "`" + x + "`").join(", ")} typed in. Change it so Python works ${r.hard.length > 1 ? "those" : "that"} out from your variables.` : "";
+      $("feedback").innerHTML = `<div class="hint"><b>Hint:</b> ${md(tests[fi][0] + typed)}</div>`; return;
+    }
     passed();
   } catch (e) {
     $("con").innerHTML = `<span class="e">${esc(e.message || e)}</span>`;
@@ -1689,11 +1756,48 @@ $("guess").addEventListener("keydown", e => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const nx = $("nextActs").querySelector(".pri"); if (nx) nx.click(); else check(false); }
 });
 
+/* ---------- Syntax highlighting ---------- */
+const PYKW = new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" "));
+const PYCONST = new Set(["True", "False", "None"]);
+const PYBI = new Set("print len range int float str bool list dict set tuple type input round sum min max abs sorted reversed enumerate zip open isinstance map filter any all".split(" "));
+const TOK = /(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
+function hl(src) {
+  let out = "", last = 0, m, prev = "";
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(src))) {
+    out += esc(src.slice(last, m.index)); last = TOK.lastIndex;
+    const [t, com, str, num, id] = m;
+    let cls = "";
+    if (com) cls = "c"; else if (str) cls = "s"; else if (num) cls = "n";
+    else if (PYKW.has(id)) cls = "k";
+    else if (PYCONST.has(id)) cls = "n";
+    else if (prev === "def" || prev === "class") cls = "f";
+    else if (PYBI.has(id) && src[TOK.lastIndex] === "(") cls = "b";
+    if (id) prev = id;
+    out += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t);
+  }
+  return out + esc(src.slice(last));
+}
+/* Lay a coloured copy of the code under a see-through textarea. */
+function hlAttach(t) {
+  const w = document.createElement("div"); w.className = "hlw";
+  const pre = document.createElement("pre"); pre.className = "hl"; pre.setAttribute("aria-hidden", "true");
+  t.parentNode.insertBefore(w, t); w.append(pre, t);
+  const cs = getComputedStyle(t);
+  for (const k of ["fontSize", "lineHeight", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "letterSpacing"]) pre.style[k] = cs[k];
+  const sync = () => { pre.scrollTop = t.scrollTop; pre.scrollLeft = t.scrollLeft; };
+  const paint = () => { pre.innerHTML = hl(t.value) + "\n "; sync(); };
+  t.addEventListener("input", paint); t.addEventListener("scroll", sync);
+  paint();
+  return paint;
+}
+
 /* ---------- Editor ---------- */
 const ta = $("code");
-function setCode(v) { ta.value = v; gutter(); ta.selectionStart = ta.selectionEnd = v.length; }
+const paintCode = hlAttach(ta);
+function setCode(v) { ta.value = v; gutter(); paintCode(); ta.selectionStart = ta.selectionEnd = v.length; }
 function gutter() { const n = ta.value.split("\n").length; $("gut").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n"); $("gut").scrollTop = ta.scrollTop; }
-function insert(text) { if (!document.execCommand("insertText", false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end"); } gutter(); }
+function insert(text) { if (!document.execCommand("insertText", false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end"); } gutter(); paintCode(); }
 ta.addEventListener("input", () => { gutter(); if (cur && !ta.readOnly) { st().draft = ta.value; save(); } });
 ta.addEventListener("scroll", () => { $("gut").scrollTop = ta.scrollTop; });
 ta.addEventListener("keydown", e => {
