@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Reps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a coach's practice log — direct, encouraging, no fluff.
+IDEA: a gym rep card for code: each step is a set, each pass is a rep, pips fill as you drill.
+PICTURE: the working editor and lesson side by side; the rep pips are the visual reward.
+COLOUR and TYPE: Python's own blue #3776ab leads, its yellow #ffd43b marks reps; Figtree for UI, Source Code Pro for code.
+LAYOUT: home = blue band + workshop cards; workshop = lesson left, editor/console right, stacked under 900px.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#14181d,#e9edf2);--mut:light-dark(#5a6470,#9aa5b1);
+--card:light-dark(#f3f5f8,#1b1f25);--line:light-dark(#dde2e8,#2a3038);
+--blue:#3776ab;--blue2:light-dark(#2b5f8c,#5b9bd5);--yel:#ffd43b;--ok:light-dark(#18794e,#4cc38a);--bad:light-dark(#c2362f,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+code,pre,textarea{font-family:"Source Code Pro",ui-monospace,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+code{overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.88em}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.pri{background:var(--yel);color:#1d1a05;border-color:#e0b800}
+button.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:disabled{opacity:.5;cursor:default}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:#fff;color:#14181d}
+.hero{background:var(--blue) radial-gradient(circle at 1px 1px,rgba(255,255,255,.13) 1px,transparent 0) 0 0/22px 22px;color:#fff;padding:clamp(18px,2.6vw,32px) max(5vw,16px)}
+.heroin{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.logo{display:inline-flex;align-items:center;gap:10px;font:600 15px "Source Code Pro",monospace;color:var(--yel);margin-bottom:8px}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--yel);box-shadow:8px 8px 0 #fff;margin-right:8px}
+.hero h1{font-size:clamp(30px,3.6vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.hero p{margin:0 0 12px;color:#dbe8f4;font-size:16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ctrl label{display:inline-flex;gap:10px;align-items:center;font-weight:600;background:rgba(0,0,0,.18);padding:6px 6px 6px 14px;border-radius:12px}
+.status{font-size:14px;color:#dbe8f4;display:inline-flex;align-items:center;gap:8px}
+.status::before{content:"";width:9px;height:9px;border-radius:50%;background:#9aa5b1}
+.status.ok::before{background:#4cc38a}.status.no::before{background:#ff7b72}
+.win32{background:#16191d;border-radius:14px;box-shadow:0 24px 50px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;transform:rotate(1.2deg)}
+.win32 .tb{display:flex;gap:7px;padding:8px 14px;background:#0f1114;align-items:center;font:13px "Source Code Pro",monospace;color:#9aa5b1}
+.win32 .tb i{width:11px;height:11px;border-radius:50%;background:#3a4048}
+.win32 .tb span{margin-left:10px}
+.win32 pre{margin:0;padding:10px 18px;font:14px/1.5 "Source Code Pro",monospace;color:#e6edf3;overflow:hidden}
+.kw{color:#ff9e64}.st{color:#a5d6a7}.fn{color:#7cc4ff}.cm{color:#6b7682}
+.win32 .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 18px;border-top:1px solid #262b31;flex-wrap:wrap}
+.badge{background:var(--yel);color:#1d1a05;font-weight:800;border-radius:999px;padding:4px 12px;font-size:14px}
+.wrap{max-width:1240px;margin:auto;padding:clamp(14px,2vw,22px) max(5vw,16px)}
+.wrap h2.sec{font-size:24px;margin:0 0 12px}
+.wrap .sub{color:var(--mut);margin:0 0 22px}
+.resume{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--yel);border-radius:14px;padding:6px 16px;margin-bottom:12px}
+.resume .rtxt{flex:1 1 220px}
+.resume b{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:10px}
+.wcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;align-items:stretch;transition:transform .15s,box-shadow .15s}
+.wcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,40,70,.14)}
+.wcard .art{background:#16191d;color:var(--yel);font:600 17px "Source Code Pro",monospace;width:96px;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:8px;text-align:center}
+.wcard .art small{font:600 12px Figtree,sans-serif;color:#9aa5b1}
+.wcard .body{padding:7px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px;flex:1}
+.wcard h3{margin:0;font-size:18px;line-height:1.2}
+.topics{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.prog .pip{width:12px;height:12px}
+.wcard .row{display:flex;align-items:center;gap:8px;padding:0 14px 0 0}
+.wcard .row button,.resume button{white-space:nowrap}
+.wcard .row .re{padding:0;width:44px;font-size:20px}
+.done{font-size:13px;font-weight:700;color:var(--ok)}
+@media(max-width:600px){.wcard{flex-wrap:wrap}.wcard .art{width:72px}.wcard .body{flex:1 1 calc(100% - 72px)}.wcard .row{flex:1 1 100%;padding:0 14px 12px}.wcard .row .pri{flex:1}}@media(max-width:800px){.heroin{grid-template-columns:minmax(0,1fr)}.win32{display:none}}
+.pips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.pip{width:14px;height:14px;border-radius:50%;border:2px solid var(--blue2)}
+.pip.on{background:var(--yel);border-color:#e0b800}
+.pip.here{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 3px light-dark(#cfe0f0,#2b4a66)}
+.small{font-size:14px;color:var(--mut)}
+/* workshop */
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(3vw,12px);background:var(--blue);color:#fff}
+.bar b{font-size:18px}
+.bar button{min-height:38px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.dot{min-width:34px;min-height:34px;padding:0;border-radius:8px;font-size:14px}
+.bar .dot.cur{background:var(--yel);color:#1d1a05;border-color:var(--yel)}
+.bar .dot.seen{background:rgba(255,255,255,.28)}
+#shop{height:100vh;display:flex;flex-direction:column}
+.work{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);flex:1;min-height:0}
+.lesson{padding:20px max(2.5vw,16px);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.lesson h2{margin:0;font-size:28px;line-height:1.1}
+.lesson .txt{font-size:17px}
+.lesson .txt p{margin:0 0 10px}
+.tests{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tests li{padding:8px 12px 8px 34px;border-radius:8px;background:var(--card);position:relative;font-size:15px}
+.tests li::before{content:"○";position:absolute;left:12px;top:8px;color:var(--mut)}
+.tests li.pass::before{content:"✓";color:var(--ok);font-weight:800}
+.tests li.fail::before{content:"✗";color:var(--bad);font-weight:800}
+.repbox{border:2px solid var(--yel);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.repbox .big{font-size:20px;font-weight:800}
+.hint{border-left:4px solid var(--bad);padding:8px 12px;background:var(--card);border-radius:0 8px 8px 0}
+.win{border-left:4px solid var(--ok);padding:10px 12px;background:var(--card);border-radius:0 8px 8px 0;font-weight:600}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+details summary{cursor:pointer;color:var(--blue2);font-weight:600;min-height:32px}
+details pre{background:#1b1f24;color:#e6edf3;padding:12px;border-radius:10px;overflow-x:auto;font-size:14px}
+.ide{display:flex;flex-direction:column;background:#16191d;color:#e6edf3;min-height:0}
+.tabs{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#0f1114;font-size:14px;color:#9aa5b1;gap:10px;flex-wrap:wrap}
+.tabs span{color:#fff;font-family:"Source Code Pro",monospace}
+.ed{display:flex;flex:1;min-height:200px;position:relative}
+.gut{padding:14px 10px;text-align:right;color:#5c6670;font:15px/1.6 "Source Code Pro",monospace;user-select:none;overflow:hidden;white-space:pre;min-width:46px;background:#16191d}
+textarea{flex:1;resize:none;border:0;background:#16191d;color:#e6edf3;font-size:15px;line-height:1.6;padding:14px;tab-size:4;white-space:pre;overflow:auto}
+textarea:focus-visible{outline:none;box-shadow:none}
+.ed:focus-within .gut{color:#8b96a2;background:#1b1f24}
+.acts{display:flex;gap:10px;padding:10px 14px;background:#0f1114;flex-wrap:wrap;align-items:center}
+.acts .small{color:#8b96a2}
+.con{background:#0b0d10;height:28vh;min-height:110px;overflow:auto;flex:none;padding:12px 14px;font:14px/1.5 "Source Code Pro",monospace;white-space:pre-wrap;color:#cfd8e3}
+.con .e{color:#ff7b72}.con .m{color:#7d8894}
+.wcard .art small.lvl{font-weight:800;border-radius:999px;padding:1px 9px;margin-top:4px;color:#14181d}
+.lvl.easy{background:#4cc38a}.lvl.medium{background:var(--yel)}.lvl.hard{background:#ff7b72}
+/* menu */
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:34px 20px;min-height:220px;border-radius:18px;background:var(--card);transition:transform .15s,box-shadow .15s,border-color .15s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(20,40,70,.18);border-color:var(--blue2)}
+.tile .tg{background:#16191d;color:var(--yel);font:600 28px "Source Code Pro",monospace;border-radius:14px;padding:16px 24px}
+.tile h2{margin:0;font-size:24px;line-height:1.15}
+/* category page */
+.band{padding:0 max(5vw,16px)}
+.bandin{max-width:1240px;margin:auto;min-height:150px;display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:16px 0}
+.band h1{margin:0;font-size:clamp(30px,3.6vw,44px);line-height:1.05}
+.bl{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.band .ctrl{gap:16px}
+.ticon{width:60px;height:60px;color:var(--yel)}
+.ticon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wtile .cnt{font-size:14px;color:var(--mut);margin-top:-6px}
+.back{min-height:40px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.2);padding:4px;border-radius:12px}
+.seg button{min-height:38px;padding:0 14px;background:transparent;border:0;color:#fff;font-size:15px}
+.seg button:hover{background:rgba(255,255,255,.12)}
+.seg button[aria-current=page]{background:var(--yel);color:#1d1a05}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.tiles.levels{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.wtile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:transform .15s,box-shadow .15s}
+.wtile:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(20,40,70,.18)}
+.wtile .tg{background:#16191d;color:var(--yel);font:600 20px "Source Code Pro",monospace;border-radius:12px;padding:12px 18px}
+.wtile h3{margin:0;font-size:19px;line-height:1.2}
+.wtile .pips{justify-content:center}
+.wtile .done{margin-top:-4px}
+.wtile .row{display:flex;gap:8px}
+.wtile .re{padding:0;width:44px;font-size:20px}
+.wtile.easy{border-top:5px solid #4cc38a}.wtile.medium{border-top:5px solid var(--yel)}.wtile.hard{border-top:5px solid #ff7b72}
+.levels .wtile{padding:30px 18px}
+.levels .wtile h3{font-size:26px}
+.wtile h3{font-size:20px}
+@media(max-width:700px){.seg{margin-left:0}}
+.guess{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.guess textarea{flex:none;min-height:120px;border-radius:10px;border:2px solid var(--line)}
+.guess textarea:focus{border-color:var(--blue2)}
+.tag{display:inline-block;margin-left:8px;background:var(--yel);color:#1d1a05;font-weight:700;font-size:12px;border-radius:999px;padding:1px 9px}
+.why{margin-top:6px;font-weight:400}
+textarea[readonly]{cursor:default}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.modal>div{background:var(--bg);border-radius:18px;padding:28px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:14px;border-top:8px solid var(--yel)}
+.learn{align-self:flex-start;min-height:36px;padding:0 14px;border-radius:999px;background:transparent;border:1px solid var(--blue2);color:var(--blue2);font-size:14px}
+.learn:hover{background:var(--card)}
+.note>div{max-width:760px;max-height:92vh;overflow-y:auto;gap:10px;position:relative;border-top-color:var(--blue2)}
+.note h2{font-size:28px;padding-right:40px}.note h3{margin:6px 0 0;font-size:18px}
+.note p{margin:0}.note ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.note a{color:var(--blue2);font-weight:700}
+.note .x{position:absolute;top:14px;right:14px;width:40px;min-height:40px;padding:0;font-size:22px;border-radius:50%}
+.note>div>*{flex-shrink:0}
+.nex{border-radius:12px;overflow:hidden;background:#16191d;margin-top:4px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.nexbar{grid-column:1/-1}
+@media(max-width:700px){.nex{grid-template-columns:minmax(0,1fr)}}
+.nexbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:#0f1114;color:#9aa5b1;font-size:14px}
+.nexbar button{min-height:36px}
+.nex textarea{display:block;width:100%;padding:12px 14px;font-size:14px;line-height:1.55;resize:vertical}
+.nout{margin:0;padding:12px 14px;background:#0b0d10;max-height:260px;overflow:auto;color:#cfd8e3;font:14px/1.5 "Source Code Pro",monospace;white-space:pre-wrap;min-height:44px}
+.nout .e{color:#ff7b72}.nout .m{color:#7d8894}
+.modal h2{margin:0;font-size:32px;line-height:1.05}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="home">
+  <header class="hero band"><div class="bandin">
+    <div class="bl"><h1>Python Practice</h1></div>
+    <div class="ctrl">
+      <label>Reps per step
+        <select id="repsSel"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select>
+      </label>
+      <span class="status" id="pyStatus">Loading Python…</span>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div id="resume"></div>
+    <div class="menu" id="menu"></div>
+  </main>
+</div>
+
+<div id="catv" hidden>
+  <header class="hero band"><div class="bandin">
+    <div class="bl"><button class="back" id="toMenu">← Menu</button><h1 id="catTitle"></h1></div>
+    <nav class="seg" id="sideNav" aria-label="Sections"></nav>
+  </div></header>
+  <main class="wrap"><div class="tiles" id="cards"></div></main>
+</div>
+
+<div id="shop" hidden>
+  <nav class="bar">
+    <button id="backBtn">← Workshops</button>
+    <b id="wsTitle"></b>
+    <div class="dots" id="dots"></div>
+  </nav>
+  <div class="work">
+    <section class="lesson">
+      <div class="small" id="stepNum"></div>
+      <h2 id="stepTitle"></h2>
+      <div class="txt" id="stepText"></div>
+      <button class="learn" id="learnBtn"></button>
+      <label class="guess" id="guessBox" hidden>Your prediction<textarea id="guess" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type the output here"></textarea></label>
+      <ul class="tests" id="tests"></ul>
+      <div id="feedback"></div>
+      <div class="repbox">
+        <div class="big" id="repLabel"></div>
+        <div id="repPips"></div>
+        <div class="small" id="repTotal"></div>
+      </div>
+      <details id="solBox"><summary>Peek at a solution</summary><pre id="solCode"></pre></details>
+    </section>
+    <section class="ide">
+      <div class="tabs"><span>main.py</span><span id="runStatus" style="color:#9aa5b1;font-family:inherit"></span></div>
+      <div class="ed"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea></div>
+      <div class="acts">
+        <button class="pri" id="checkBtn">Check your code</button>
+        <span class="btns" id="nextActs"></span>
+        <button id="runBtn">Run</button>
+        <button id="resetBtn">Reset step</button>
+        <span class="small" id="keyHint">Ctrl+Enter to check</span>
+      </div>
+      <div class="con" id="con"><span class="m">Output will show here.</span></div>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden><div id="modalBody"></div></div>
+<div class="modal note" id="note" hidden><div id="noteBody" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const T = String.raw;
+const WS = [
+{ id:"greeting", title:"Build a Greeting Card", blurb:"Variables, strings, f-strings, printing and simple math.", steps:[
+ {t:"Store your name", x:"Every program starts by storing data. Create a variable named `name` and assign it a string with your name, like `name = \"Ada\"`.",
+  tests:[["You should create a variable named `name`.",T`has(r'^name\s*=')`],["`name` should be a non-empty string.",T`isinstance(name, str) and len(name) > 0`]],
+  sol:`name = "Ada"`},
+ {t:"Store a number", x:"Numbers don't need quotes. Below `name`, create a variable named `age` and assign it a whole number (an integer), like `30`.",
+  tests:[["You should create a variable named `age`.",T`has(r'^age\s*=')`],["`age` should be an integer (no quotes, no decimal).",T`type(age) is int`]],
+  sol:`name = "Ada"\nage = 30`},
+ {t:"Print a value", x:"The `print()` function shows a value in the console. Print the value of `name`. Put the variable (no quotes) inside the parentheses.",
+  tests:[["You should call `print(name)`.",T`has(r'^print\(\s*name\s*\)')`],["Your name should appear in the console.",T`name in lines`]],
+  sol:`name = "Ada"\nage = 30\nprint(name)`},
+ {t:"Use an f-string", x:"An f-string lets you drop variables into text using curly braces. Above your `print`, create a variable named `greeting` and assign it `f\"Hello, {name}!\"`.",
+  tests:[["You should assign `greeting` an f-string (it starts with `f\"`).",T`has(r'^greeting\s*=\s*f["\']')`],["`greeting` should equal `Hello, ` + your name + `!`.",T`greeting == f"Hello, {name}!"`]],
+  sol:`name = "Ada"\nage = 30\ngreeting = f"Hello, {name}!"\nprint(name)`},
+ {t:"Print the greeting", x:"Change `print(name)` so it prints `greeting` instead.",
+  tests:[["You should call `print(greeting)`.",T`has(r'print\(\s*greeting\s*\)')`],["You should no longer have `print(name)`.",T`not has(r'print\(\s*name\s*\)')`],["The greeting should appear in the console.",T`f"Hello, {name}!" in lines`]],
+  sol:`name = "Ada"\nage = 30\ngreeting = f"Hello, {name}!"\nprint(greeting)`},
+ {t:"Do some math", x:"Variables can be used in math. At the bottom, create a variable named `next_year` and assign it `age + 1`.",
+  tests:[["You should assign `next_year = age + 1`.",T`has(r'^next_year\s*=\s*age\s*\+\s*1')`],["`next_year` should be one more than `age`.",T`next_year == age + 1`]],
+  sol:`name = "Ada"\nage = 30\ngreeting = f"Hello, {name}!"\nprint(greeting)\nnext_year = age + 1`},
+ {t:"Print with math", x:"Print an f-string that says `Next year you will be` followed by `next_year` and a period. For age 30 the output is `Next year you will be 31.`",
+  tests:[["You should print an f-string.",T`has(r'print\(\s*f["\']')`],["The console should show `Next year you will be ` + next_year + `.`",T`f"Next year you will be {next_year}." in lines`]],
+  sol:`name = "Ada"\nage = 30\ngreeting = f"Hello, {name}!"\nprint(greeting)\nnext_year = age + 1\nprint(f"Next year you will be {next_year}.")`},
+ {t:"Shout it", x:"String methods transform text. Create a variable named `shout` and assign it `greeting.upper()`. Then print `shout`.",
+  tests:[["You should assign `shout = greeting.upper()`.",T`has(r'^shout\s*=\s*greeting\.upper\(\s*\)')`],["You should call `print(shout)`.",T`has(r'print\(\s*shout\s*\)')`],["The uppercase greeting should appear in the console.",T`greeting.upper() in lines`]],
+  sol:`name = "Ada"\nage = 30\ngreeting = f"Hello, {name}!"\nprint(greeting)\nnext_year = age + 1\nprint(f"Next year you will be {next_year}.")\nshout = greeting.upper()\nprint(shout)`}
+]},
+{ id:"shopping", title:"Build a Shopping List", blurb:"Lists, append, len, for loops, running totals and if/else.", steps:[
+ {t:"Make an empty list", x:"Lists hold many values in order. Create a variable named `items` and assign it an empty list: `[]`.",
+  tests:[["You should assign `items = []`.",T`has(r'^items\s*=\s*\[\s*\]')`],["`items` should be a list.",T`isinstance(items, list)`]],
+  sol:`items = []`},
+ {t:"Add to the list", x:"Use `.append()` to add three strings to `items`, in this order: `\"apples\"`, `\"bread\"`, `\"milk\"`. Use one `items.append(...)` line for each.",
+  tests:[["You should call `items.append()` three times.",T`len(re.findall(r'items\.append\(', code)) >= 3`],["`items` should be `[\"apples\", \"bread\", \"milk\"]`.",T`items == ["apples", "bread", "milk"]`]],
+  sol:`items = []\nitems.append("apples")\nitems.append("bread")\nitems.append("milk")`},
+ {t:"Count the items", x:"`len()` gives the number of items in a list. Print `len(items)`.",
+  tests:[["You should call `print(len(items))`.",T`has(r'print\(\s*len\(\s*items\s*\)\s*\)')`],["The console should show `3`.",T`"3" in lines`]],
+  sol:`items = []\nitems.append("apples")\nitems.append("bread")\nitems.append("milk")\nprint(len(items))`},
+ {t:"Loop over the list", x:"A `for` loop runs code once for each item. Write `for item in items:` and on the next line, indented 4 spaces, print `item`.",
+  tests:[["You should write `for item in items:`.",T`has(r'^for\s+item\s+in\s+items\s*:')`],["Inside the loop (indented), you should `print(item)`.",T`has(r'^\s+print\(\s*item\s*\)')`],["Each item should be printed on its own line.",T`all(i in lines for i in ["apples", "bread", "milk"])`]],
+  sol:`items = []\nitems.append("apples")\nitems.append("bread")\nitems.append("milk")\nprint(len(items))\nfor item in items:\n    print(item)`},
+ {t:"Add prices", x:"Below the loop (not indented), create a list named `prices` with the numbers `1.5`, `2.25` and `3.0`.",
+  tests:[["You should create a variable named `prices`.",T`has(r'^prices\s*=')`],["`prices` should be `[1.5, 2.25, 3.0]`.",T`prices == [1.5, 2.25, 3.0]`]],
+  sol:`items = []\nitems.append("apples")\nitems.append("bread")\nitems.append("milk")\nprint(len(items))\nfor item in items:\n    print(item)\nprices = [1.5, 2.25, 3.0]`},
+ {t:"Add up a total", x:"Create `total = 0`. Then loop with `for price in prices:` and inside the loop use `total += price` to add each price.",
+  tests:[["You should start with `total = 0`.",T`has(r'^total\s*=\s*0\s*$')`],["You should write `for price in prices:`.",T`has(r'^for\s+price\s+in\s+prices\s*:')`],["Inside the loop you should use `total += price`.",T`has(r'^\s+total\s*\+=\s*price')`],["`total` should be `6.75`.",T`total == 6.75`]],
+  sol:`items = []\nitems.append("apples")\nitems.append("bread")\nitems.append("milk")\nprint(len(items))\nfor item in items:\n    print(item)\nprices = [1.5, 2.25, 3.0]\ntotal = 0\nfor price in prices:\n    total += price`},
+ {t:"Print the total", x:"After the loop (not indented), print an f-string that shows the total, like `Total: 6.75`.",
+  tests:[["You should print an f-string.",T`has(r'^print\(\s*f["\']')`],["The console should show `Total: 6.75`.",T`f"Total: {total}" in lines`]],
+  sol:`items = []\nitems.append("apples")\nitems.append("bread")\nitems.append("milk")\nprint(len(items))\nfor item in items:\n    print(item)\nprices = [1.5, 2.25, 3.0]\ntotal = 0\nfor price in prices:\n    total += price\nprint(f"Total: {total}")`},
+ {t:"Check the budget", x:"Make a decision with `if` / `else`. If `total > 5`, print `\"Over budget!\"`. Otherwise (`else:`), print `\"Within budget.\"`",
+  tests:[["You should write `if total > 5:`.",T`has(r'^if\s+total\s*>\s*5\s*:')`],["You should have an `else:`.",T`has(r'^else\s*:')`],["The `else` branch should print `\"Within budget.\"`.",T`"Within budget." in code`],["The console should show `Over budget!`.",T`"Over budget!" in lines and "Within budget." not in lines`]],
+  sol:`items = []\nitems.append("apples")\nitems.append("bread")\nitems.append("milk")\nprint(len(items))\nfor item in items:\n    print(item)\nprices = [1.5, 2.25, 3.0]\ntotal = 0\nfor price in prices:\n    total += price\nprint(f"Total: {total}")\nif total > 5:\n    print("Over budget!")\nelse:\n    print("Within budget.")`}
+]},
+{ id:"grades", title:"Build a Grade Calculator", blurb:"Functions, parameters, return, if/elif/else and calling functions in loops.", steps:[
+ {t:"Define a function", x:"Functions are reusable blocks of code. Define a function named `get_grade` that takes one parameter, `score`. For now, make its body `pass` (indented 4 spaces).",
+  tests:[["You should write `def get_grade(score):`.",T`has(r'^def\s+get_grade\s*\(\s*score\s*\)\s*:')`],["`get_grade` should be a function.",T`callable(get_grade)`]],
+  sol:`def get_grade(score):\n    pass`},
+ {t:"Return an A", x:"Replace `pass` with an `if` statement: if `score >= 90`, `return \"A\"`. The `return` goes one more level in (8 spaces).",
+  tests:[["You should remove `pass`.",T`not has(r'^\s+pass\s*$')`],["Inside the function, write `if score >= 90:`.",T`has(r'^\s+if\s+score\s*>=\s*90\s*:')`],["`get_grade(95)` should return `\"A\"`.",T`get_grade(95) == "A" and get_grade(90) == "A"`]],
+  sol:`def get_grade(score):\n    if score >= 90:\n        return "A"`},
+ {t:"Add a B", x:"Below the `if`, add an `elif` for `score >= 80` that returns `\"B\"`.",
+  tests:[["You should write `elif score >= 80:`.",T`has(r'^\s+elif\s+score\s*>=\s*80\s*:')`],["`get_grade(85)` should return `\"B\"`.",T`get_grade(85) == "B"`],["`get_grade(95)` should still return `\"A\"`.",T`get_grade(95) == "A"`]],
+  sol:`def get_grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"`},
+ {t:"Add a C", x:"Add another `elif` that returns `\"C\"` when `score >= 70`.",
+  tests:[["You should write `elif score >= 70:`.",T`has(r'^\s+elif\s+score\s*>=\s*70\s*:')`],["`get_grade(75)` should return `\"C\"`.",T`get_grade(75) == "C"`],["`get_grade(80)` should still return `\"B\"`.",T`get_grade(80) == "B"`]],
+  sol:`def get_grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    elif score >= 70:\n        return "C"`},
+ {t:"Catch everything else", x:"Finish with `else:` and `return \"F\"` for every other score.",
+  tests:[["You should have an `else:` in the function.",T`has(r'^\s+else\s*:')`],["`get_grade(50)` and `get_grade(69)` should return `\"F\"`.",T`get_grade(50) == "F" and get_grade(69) == "F"`]],
+  sol:`def get_grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    elif score >= 70:\n        return "C"\n    else:\n        return "F"`},
+ {t:"Make a list of scores", x:"Outside the function (no indentation), create a list named `scores` with `92`, `78`, `85` and `64`.",
+  tests:[["`scores` should be created with no indentation.",T`has(r'^scores\s*=')`],["`scores` should be `[92, 78, 85, 64]`.",T`scores == [92, 78, 85, 64]`]],
+  sol:`def get_grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    elif score >= 70:\n        return "C"\n    else:\n        return "F"\n\nscores = [92, 78, 85, 64]`},
+ {t:"Grade every score", x:"Loop with `for score in scores:` and print an f-string for each one, like `92: A`. Call `get_grade(score)` inside the curly braces.",
+  tests:[["You should write `for score in scores:`.",T`has(r'^for\s+score\s+in\s+scores\s*:')`],["You should call `get_grade(score)` in your loop.",T`has(r'get_grade\(\s*score\s*\)')`],["The console should show `92: A`, `78: C`, `85: B` and `64: F`.",T`all(s in lines for s in ["92: A", "78: C", "85: B", "64: F"])`]],
+  sol:`def get_grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    elif score >= 70:\n        return "C"\n    else:\n        return "F"\n\nscores = [92, 78, 85, 64]\nfor score in scores:\n    print(f"{score}: {get_grade(score)}")`},
+ {t:"Grade the average", x:"Under `get_grade`, define `average(nums)` that returns `sum(nums) / len(nums)`. Then at the very bottom, print `f\"Average grade: {get_grade(average(scores))}\"`.",
+  tests:[["You should write `def average(nums):`.",T`has(r'^def\s+average\s*\(\s*nums\s*\)\s*:')`],["`average([1, 2, 3])` should return `2`.",T`average([1, 2, 3]) == 2`],["The console should show `Average grade: C`.",T`"Average grade: C" in lines`]],
+  sol:`def get_grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    elif score >= 70:\n        return "C"\n    else:\n        return "F"\n\ndef average(nums):\n    return sum(nums) / len(nums)\n\nscores = [92, 78, 85, 64]\nfor score in scores:\n    print(f"{score}: {get_grade(score)}")\nprint(f"Average grade: {get_grade(average(scores))}")`}
+]},
+{ id:"words", title:"Build a Word Counter", blurb:"Splitting strings, dictionaries, counting, .items() and max().", steps:[
+ {t:"Store some text", x:"Create a variable named `text` and assign it the string `\"the cat and the hat and the bat\"`.",
+  tests:[["You should create a variable named `text`.",T`has(r'^text\s*=')`],["`text` should match exactly.",T`text == "the cat and the hat and the bat"`]],
+  sol:`text = "the cat and the hat and the bat"`},
+ {t:"Split into words", x:"`.split()` breaks a string into a list of words. Create `words` and assign it `text.split()`.",
+  tests:[["You should assign `words = text.split()`.",T`has(r'^words\s*=\s*text\.split\(\s*\)')`],["`words` should be a list of 8 words.",T`words == text.split() and len(words) == 8`]],
+  sol:`text = "the cat and the hat and the bat"\nwords = text.split()`},
+ {t:"Make a dictionary", x:"Dictionaries store `key: value` pairs. Create an empty dictionary: `counts = {}`.",
+  tests:[["You should assign `counts = {}`.",T`has(r'^counts\s*=\s*\{\s*\}')`],["`counts` should be a dictionary.",T`isinstance(counts, dict)`]],
+  sol:`text = "the cat and the hat and the bat"\nwords = text.split()\ncounts = {}`},
+ {t:"Count each word", x:"Loop with `for word in words:`. Inside, if `word in counts`, add one with `counts[word] += 1`. Otherwise (`else:`), set `counts[word] = 1`.",
+  tests:[["You should write `for word in words:`.",T`has(r'^for\s+word\s+in\s+words\s*:')`],["You should check `if word in counts:`.",T`has(r'^\s+if\s+word\s+in\s+counts\s*:')`],["You should use `counts[word] += 1`.",T`has(r'counts\[\s*word\s*\]\s*\+=\s*1')`],["`counts` should be correct (\"the\" appears 3 times).",T`counts == {"the": 3, "cat": 1, "and": 2, "hat": 1, "bat": 1}`]],
+  sol:`text = "the cat and the hat and the bat"\nwords = text.split()\ncounts = {}\nfor word in words:\n    if word in counts:\n        counts[word] += 1\n    else:\n        counts[word] = 1`},
+ {t:"Look up a key", x:"Get a value from a dictionary with its key in square brackets. After the loop, print `counts[\"the\"]`.",
+  tests:[["You should call `print(counts[\"the\"])`.",T`has(r'^print\(\s*counts\[\s*["\']the["\']\s*\]\s*\)')`],["The console should show `3`.",T`"3" in lines`]],
+  sol:`text = "the cat and the hat and the bat"\nwords = text.split()\ncounts = {}\nfor word in words:\n    if word in counts:\n        counts[word] += 1\n    else:\n        counts[word] = 1\nprint(counts["the"])`},
+ {t:"Loop over pairs", x:"`.items()` gives you each key and value together. Write `for word, count in counts.items():` and inside print `f\"{word}: {count}\"`.",
+  tests:[["You should write `for word, count in counts.items():`.",T`has(r'^for\s+word\s*,\s*count\s+in\s+counts\.items\(\s*\)\s*:')`],["Each word and its count should print, like `the: 3`.",T`all(f"{w}: {c}" in lines for w, c in counts.items())`]],
+  sol:`text = "the cat and the hat and the bat"\nwords = text.split()\ncounts = {}\nfor word in words:\n    if word in counts:\n        counts[word] += 1\n    else:\n        counts[word] = 1\nprint(counts["the"])\nfor word, count in counts.items():\n    print(f"{word}: {count}")`},
+ {t:"Find the winner", x:"Find the most common word with `most = max(counts, key=counts.get)`. Then print `f\"Most common: {most}\"`.",
+  tests:[["You should assign `most = max(counts, key=counts.get)`.",T`has(r'^most\s*=\s*max\(\s*counts\s*,\s*key\s*=\s*counts\.get\s*\)')`],["The console should show `Most common: the`.",T`"Most common: the" in lines`]],
+  sol:`text = "the cat and the hat and the bat"\nwords = text.split()\ncounts = {}\nfor word in words:\n    if word in counts:\n        counts[word] += 1\n    else:\n        counts[word] = 1\nprint(counts["the"])\nfor word, count in counts.items():\n    print(f"{word}: {count}")\nmost = max(counts, key=counts.get)\nprint(f"Most common: {most}")`}
+]}
+];
+
+/* More basics. Each step's code `a` is added to the end of the previous step's solution. */
+const build = w => { let acc = ""; w.steps.forEach(s => { acc = acc ? acc + "\n" + s.a : s.a; s.sol = acc; }); return w; };
+const MORE = [
+{ id:"tips", title:"Build a Tip Calculator", blurb:"Integers, floats, math operators, rounding, // and %, str() and type().", steps:[
+ {t:"Store a decimal number", x:"Numbers with a decimal point are called floats. Create a variable named `bill` and assign it `48.50`.",
+  tests:[["You should create a variable named `bill`.",T`has(r'^bill\s*=')`],["`bill` should be the float `48.50`.",T`type(bill) is float and bill == 48.50`]],
+  a:`bill = 48.50`},
+ {t:"Store a whole number", x:"Whole numbers are called integers. Create a variable named `people` and assign it `3`.",
+  tests:[["You should create a variable named `people`.",T`has(r'^people\s*=')`],["`people` should be the integer `3`.",T`type(people) is int and people == 3`]],
+  a:`people = 3`},
+ {t:"Store a percentage", x:"A 20% tip is `0.2` as a decimal. Create a variable named `tip_rate` and assign it `0.2`.",
+  tests:[["You should create a variable named `tip_rate`.",T`has(r'^tip_rate\s*=')`],["`tip_rate` should be `0.2`.",T`tip_rate == 0.2`]],
+  a:`tip_rate = 0.2`},
+ {t:"Multiply", x:"Python multiplies with `*`. Create a variable named `tip` and assign it `bill * tip_rate`.",
+  tests:[["You should assign `tip = bill * tip_rate`.",T`has(r'^tip\s*=\s*bill\s*\*\s*tip_rate')`],["`tip` should be about `9.7`.",T`abs(tip - 9.7) < 1e-9`]],
+  a:`tip = bill * tip_rate`},
+ {t:"Add", x:"Create a variable named `total` and assign it `bill + tip`.",
+  tests:[["You should assign `total = bill + tip`.",T`has(r'^total\s*=\s*bill\s*\+\s*tip\s*$')`],["`total` should be about `58.2`.",T`abs(total - 58.2) < 1e-9`]],
+  a:`total = bill + tip`},
+ {t:"Divide", x:"Python divides with `/`. Create a variable named `per_person` and assign it `total / people`.",
+  tests:[["You should assign `per_person = total / people`.",T`has(r'^per_person\s*=\s*total\s*/\s*people')`],["`per_person` should be about `19.4`.",T`abs(per_person - 19.4) < 1e-9`]],
+  a:`per_person = total / people`},
+ {t:"Round it", x:"Floats can end up with long, messy decimals like `0.30000000000000004`. Print `round(per_person, 2)` to round to 2 decimal places.",
+  tests:[["You should call `print(round(per_person, 2))`.",T`has(r'print\(\s*round\(\s*per_person\s*,\s*2\s*\)\s*\)')`],["The console should show `19.4`.",T`"19.4" in lines`]],
+  a:`print(round(per_person, 2))`},
+ {t:"Floor division and remainder", x:"`//` divides and throws away the remainder. `%` gives you only the remainder. Create `slices = 10`, then print `slices // people` and on the next line print `slices % people`.",
+  tests:[["You should assign `slices = 10`.",T`has(r'^slices\s*=\s*10')`],["You should print `slices // people`.",T`has(r'print\(\s*slices\s*//\s*people\s*\)')`],["You should print `slices % people`.",T`has(r'print\(\s*slices\s*%\s*people\s*\)')`],["The console should show `3` and then `1`.",T`lines[-2:] == [str(slices // people), str(slices % people)]`]],
+  a:`slices = 10\nprint(slices // people)\nprint(slices % people)`},
+ {t:"Turn a number into text", x:"You can't join text and a number with `+`. Convert the number with `str()` first. Print `\"Each person pays $\" + str(round(per_person, 2))`.",
+  tests:[["You should use `str()`.",T`has(r'str\(\s*round\(\s*per_person\s*,\s*2\s*\)\s*\)')`],["The console should show `Each person pays $19.4`.",T`"Each person pays $19.4" in lines`]],
+  a:`print("Each person pays $" + str(round(per_person, 2)))`},
+ {t:"Check the type", x:"`type()` tells you what kind of value something is. Print `type(people)` and on the next line print `type(bill)`.",
+  tests:[["You should print `type(people)`.",T`has(r'print\(\s*type\(\s*people\s*\)\s*\)')`],["You should print `type(bill)`.",T`has(r'print\(\s*type\(\s*bill\s*\)\s*\)')`],["The console should show `<class 'int'>` and `<class 'float'>`.",T`"<class 'int'>" in lines and "<class 'float'>" in lines`]],
+  a:`print(type(people))\nprint(type(bill))`}
+]},
+{ id:"username", title:"Build a Username Checker", blurb:"String methods, indexing, slicing, in, booleans, comparisons and and.", steps:[
+ {t:"Messy input", x:"Text people type often has extra spaces. Create a variable named `raw` and assign it `\"  Ada_Lovelace  \"` (two spaces at each end).",
+  tests:[["You should create a variable named `raw`.",T`has(r'^raw\s*=')`],["`raw` should have two spaces on each side of `Ada_Lovelace`.",T`raw == "  Ada_Lovelace  "`]],
+  a:`raw = "  Ada_Lovelace  "`},
+ {t:"Strip the spaces", x:"`.strip()` removes spaces from both ends. Create `username` and assign it `raw.strip()`.",
+  tests:[["You should assign `username = raw.strip()`.",T`has(r'^username\s*=\s*raw\.strip\(\s*\)')`],["`username` should be `Ada_Lovelace`.",T`username == "Ada_Lovelace"`]],
+  a:`username = raw.strip()`},
+ {t:"Make it lowercase", x:"You can reassign a variable using its own value. Write `username = username.lower()`.",
+  tests:[["You should write `username = username.lower()`.",T`has(r'^username\s*=\s*username\.lower\(\s*\)')`],["`username` should be `ada_lovelace`.",T`username == "ada_lovelace"`]],
+  a:`username = username.lower()`},
+ {t:"Count the characters", x:"`len()` works on strings too. Print `len(username)`.",
+  tests:[["You should call `print(len(username))`.",T`has(r'print\(\s*len\(\s*username\s*\)\s*\)')`],["The console should show `12`.",T`"12" in lines`]],
+  a:`print(len(username))`},
+ {t:"Index a string", x:"Each character has a position number called an index. The first is `0` and the last is `-1`. Print `username[0]`, then on the next line print `username[-1]`.",
+  tests:[["You should print `username[0]`.",T`has(r'print\(\s*username\[\s*0\s*\]\s*\)')`],["You should print `username[-1]`.",T`has(r'print\(\s*username\[\s*-1\s*\]\s*\)')`],["The console should show `a` and then `e`.",T`lines[-2:] == ["a", "e"]`]],
+  a:`print(username[0])\nprint(username[-1])`},
+ {t:"Slice a string", x:"A slice takes part of a string. `username[0:3]` starts at index 0 and stops before index 3. Create `first = username[0:3]` and print `first`.",
+  tests:[["You should assign `first = username[0:3]`.",T`has(r'^first\s*=\s*username\[\s*0?\s*:\s*3\s*\]')`],["The console should show `ada`.",T`first == "ada" and "ada" in lines`]],
+  a:`first = username[0:3]\nprint(first)`},
+ {t:"Check with in", x:"`in` checks whether some text is inside a string, and gives `True` or `False`. Create `has_underscore = \"_\" in username` and print it.",
+  tests:[["You should assign `has_underscore = \"_\" in username`.",T`has(r'^has_underscore\s*=\s*["\']_["\']\s+in\s+username')`],["The console should show `True`.",T`has_underscore is True and "True" in lines`]],
+  a:`has_underscore = "_" in username\nprint(has_underscore)`},
+ {t:"Replace and title-case", x:"Create `display = username.replace(\"_\", \" \")` to swap the underscore for a space. Then print `display.title()`, which capitalizes each word.",
+  tests:[["You should use `.replace(\"_\", \" \")`.",T`has(r'^display\s*=\s*username\.replace\(')`],["`display` should be `ada lovelace`.",T`display == "ada lovelace"`],["The console should show `Ada Lovelace`.",T`"Ada Lovelace" in lines`]],
+  a:`display = username.replace("_", " ")\nprint(display.title())`},
+ {t:"Compare numbers", x:"Comparisons like `>=` give `True` or `False`. Create `long_enough` and assign it `len(username) >= 5`.",
+  tests:[["You should assign `long_enough = len(username) >= 5`.",T`has(r'^long_enough\s*=\s*len\(\s*username\s*\)\s*>=\s*5')`],["`long_enough` should be `True`.",T`long_enough is True`]],
+  a:`long_enough = len(username) >= 5`},
+ {t:"Combine with and", x:"`and` is `True` only when both sides are `True`. Write `if long_enough and has_underscore:` and print `\"Valid username\"`. Add `else:` that prints `\"Invalid username\"`.",
+  tests:[["You should write `if long_enough and has_underscore:`.",T`has(r'^if\s+long_enough\s+and\s+has_underscore\s*:')`],["You should have an `else:` that prints `\"Invalid username\"`.",T`has(r'^else\s*:') and "Invalid username" in code`],["The console should show `Valid username`.",T`"Valid username" in lines and "Invalid username" not in lines`]],
+  a:`if long_enough and has_underscore:\n    print("Valid username")\nelse:\n    print("Invalid username")`}
+]},
+{ id:"movies", title:"Build a Movie Watchlist", blurb:"List indexes, insert, remove, in, sort, slices and enumerate.", steps:[
+ {t:"Start a list", x:"Create a list named `movies` with three strings: `\"Up\"`, `\"Coco\"` and `\"Cars\"`.",
+  tests:[["You should create a variable named `movies`.",T`has(r'^movies\s*=\s*\[')`],["`movies` should be `[\"Up\", \"Coco\", \"Cars\"]`.",T`movies == ["Up", "Coco", "Cars"]`]],
+  a:`movies = ["Up", "Coco", "Cars"]`},
+ {t:"First and last", x:"Lists use indexes just like strings. Print `movies[0]`, then on the next line print `movies[-1]`.",
+  tests:[["You should print `movies[0]`.",T`has(r'print\(\s*movies\[\s*0\s*\]\s*\)')`],["You should print `movies[-1]`.",T`has(r'print\(\s*movies\[\s*-1\s*\]\s*\)')`],["The console should show `Up` and then `Cars`.",T`lines[:2] == ["Up", "Cars"]`]],
+  a:`print(movies[0])\nprint(movies[-1])`},
+ {t:"Add to the end", x:"Use `movies.append(\"Soul\")` to add a movie to the end.",
+  tests:[["You should call `movies.append(\"Soul\")`.",T`has(r'^movies\.append\(\s*["\']Soul["\']\s*\)')`],["`\"Soul\"` should be last in the list.",T`movies[-1] == "Soul" and len(movies) == 4`]],
+  a:`movies.append("Soul")`},
+ {t:"Insert at the front", x:"`.insert(index, value)` adds an item at a position. Use `movies.insert(0, \"Brave\")` to put `\"Brave\"` first.",
+  tests:[["You should call `movies.insert(0, \"Brave\")`.",T`has(r'^movies\.insert\(\s*0\s*,\s*["\']Brave["\']\s*\)')`],["`\"Brave\"` should be first.",T`movies[0] == "Brave" and len(movies) == 5`]],
+  a:`movies.insert(0, "Brave")`},
+ {t:"Remove an item", x:"`.remove(value)` deletes the first matching item. Remove `\"Cars\"`.",
+  tests:[["You should call `movies.remove(\"Cars\")`.",T`has(r'^movies\.remove\(\s*["\']Cars["\']\s*\)')`],["`\"Cars\"` should no longer be in the list.",T`"Cars" not in movies and len(movies) == 4`]],
+  a:`movies.remove("Cars")`},
+ {t:"Check membership", x:"Use `in` with a list. Write `if \"Coco\" in movies:` and inside print `\"Coco is on the list\"`.",
+  tests:[["You should write `if \"Coco\" in movies:`.",T`has(r'^if\s+["\']Coco["\']\s+in\s+movies\s*:')`],["The console should show `Coco is on the list`.",T`"Coco is on the list" in lines`]],
+  a:`if "Coco" in movies:\n    print("Coco is on the list")`},
+ {t:"Sort the list", x:"`.sort()` puts the list in order (A to Z for strings). Call `movies.sort()`, then print `movies`.",
+  tests:[["You should call `movies.sort()`.",T`has(r'^movies\.sort\(\s*\)')`],["`movies` should be in A to Z order.",T`movies == ["Brave", "Coco", "Soul", "Up"]`],["The console should show the sorted list.",T`str(movies) in lines`]],
+  a:`movies.sort()\nprint(movies)`},
+ {t:"Slice the list", x:"Slices work on lists too. `movies[:2]` means from the start up to (not including) index 2. Create `top_two = movies[:2]` and print it.",
+  tests:[["You should assign `top_two = movies[:2]`.",T`has(r'^top_two\s*=\s*movies\[\s*0?\s*:\s*2\s*\]')`],["The console should show `['Brave', 'Coco']`.",T`top_two == ["Brave", "Coco"] and "['Brave', 'Coco']" in lines`]],
+  a:`top_two = movies[:2]\nprint(top_two)`},
+ {t:"Number the list", x:"`enumerate()` gives you a count along with each item. Write `for i, movie in enumerate(movies, start=1):` and print `f\"{i}. {movie}\"`.",
+  tests:[["You should write `for i, movie in enumerate(movies, start=1):`.",T`has(r'^for\s+i\s*,\s*movie\s+in\s+enumerate\(\s*movies\s*,\s*start\s*=\s*1\s*\)\s*:')`],["The console should show `1. Brave` through `4. Up`.",T`all(s in lines for s in ["1. Brave", "2. Coco", "3. Soul", "4. Up"])`]],
+  a:`for i, movie in enumerate(movies, start=1):\n    print(f"{i}. {movie}")`}
+]},
+{ id:"countdown", title:"Build a Countdown", blurb:"while loops, range(), adding up in a loop, break and continue.", steps:[
+ {t:"Set a counter", x:"Create a variable named `count` and assign it `5`.",
+  tests:[["You should assign `count = 5`.",T`has(r'^count\s*=\s*5')`],["`count` should be `5`.",T`count == 5`]],
+  a:`count = 5`},
+ {t:"Loop with while", x:"A `while` loop repeats as long as its condition is `True`. Write `while count > 0:`. Inside, print `count`, then on the next line write `count -= 1`. Without that line the loop never ends!",
+  tests:[["You should write `while count > 0:`.",T`has(r'^while\s+count\s*>\s*0\s*:')`],["Inside the loop you should use `count -= 1`.",T`has(r'^\s+count\s*-=\s*1')`],["The console should count `5, 4, 3, 2, 1`.",T`lines[:5] == ["5", "4", "3", "2", "1"]`]],
+  a:`while count > 0:\n    print(count)\n    count -= 1`},
+ {t:"After the loop", x:"After the loop (not indented), print `\"Liftoff!\"`.",
+  tests:[["`Liftoff!` should print right after `1`.",T`lines[:6] == ["5", "4", "3", "2", "1", "Liftoff!"]`],["The print should not be inside the loop.",T`lines.count("Liftoff!") == 1`]],
+  a:`print("Liftoff!")`},
+ {t:"Loop with range", x:"`range(3)` gives the numbers `0, 1, 2`. Write `for i in range(3):` and print `\"Tick\", i`. A comma in `print()` adds a space between values.",
+  tests:[["You should write `for i in range(3):`.",T`has(r'^for\s+i\s+in\s+range\(\s*3\s*\)\s*:')`],["The console should show `Tick 0`, `Tick 1`, `Tick 2`.",T`all(s in lines for s in ["Tick 0", "Tick 1", "Tick 2"])`]],
+  a:`for i in range(3):\n    print("Tick", i)`},
+ {t:"Count by steps", x:"`range(start, stop, step)` lets you choose where to start and how far to jump. Write `for n in range(10, 0, -2):` and print `n`.",
+  tests:[["You should write `for n in range(10, 0, -2):`.",T`has(r'^for\s+n\s+in\s+range\(\s*10\s*,\s*0\s*,\s*-2\s*\)\s*:')`],["The console should show `10, 8, 6, 4, 2`.",T`"10" in lines and lines[lines.index("10"):lines.index("10") + 5] == ["10", "8", "6", "4", "2"]`]],
+  a:`for n in range(10, 0, -2):\n    print(n)`},
+ {t:"Add up in a loop", x:"Add the numbers 1 to 10. Create `total = 0`, loop with `for n in range(1, 11):`, and inside write `total += n`. After the loop, print `total`.",
+  tests:[["You should write `for n in range(1, 11):`.",T`has(r'^for\s+n\s+in\s+range\(\s*1\s*,\s*11\s*\)\s*:')`],["Inside the loop you should use `total += n`.",T`has(r'^\s+total\s*\+=\s*n')`],["The console should show `55`.",T`total == 55 and "55" in lines`]],
+  a:`total = 0\nfor n in range(1, 11):\n    total += n\nprint(total)`},
+ {t:"Stop early with break", x:"`break` leaves a loop right away. Write `for n in range(1, 100):`. Inside, `if n * n > 50:` then print `f\"First square over 50: {n}\"` and `break`.",
+  tests:[["You should write `if n * n > 50:`.",T`has(r'^\s+if\s+n\s*\*\s*n\s*>\s*50\s*:')`],["You should use `break`.",T`has(r'^\s+break\s*$')`],["The console should show `First square over 50: 8` once.",T`lines.count("First square over 50: 8") == 1`]],
+  a:`for n in range(1, 100):\n    if n * n > 50:\n        print(f"First square over 50: {n}")\n        break`},
+ {t:"Skip with continue", x:"`continue` skips the rest of this loop and moves to the next item. Write `for n in range(1, 6):`. Inside, `if n == 3:` then `continue`. After the `if`, print `f\"n = {n}\"`.",
+  tests:[["You should write `if n == 3:`.",T`has(r'^\s+if\s+n\s*==\s*3\s*:')`],["You should use `continue`.",T`has(r'^\s+continue\s*$')`],["The console should show `n = 1, 2, 4, 5` but not `n = 3`.",T`all(f"n = {k}" in lines for k in [1, 2, 4, 5]) and "n = 3" not in lines`]],
+  a:`for n in range(1, 6):\n    if n == 3:\n        continue\n    print(f"n = {n}")`}
+]}
+].map(build);
+WS.splice(1, 0, MORE[0], MORE[1]);  // after Greeting Card
+WS.splice(4, 0, MORE[2], MORE[3]);  // after Shopping List
+
+/* Fix the Bugs: each step starts from broken code (`start`). */
+WS.push({ id:"bugs", cat:"bugs", level:"Easy", title:"Fix the Bugs: Easy", blurb:"Read real error messages, find the problem and fix it.", steps:[
+ {t:"Missing quotes", x:"This program should print `Hello`, but it crashes. Click Run, read the error in the console, and fix the code.",
+  start:`print(Hello)`, tests:[["The console should show `Hello`.",T`"Hello" in lines`]],
+  sol:`print("Hello")`, vs:[{"Hello":"Goodbye"},{"Hello":"Welcome"}]},
+ {t:"Missing colon", x:"This should print `Adult` because 20 is at least 18. Python can't even start it. Find what's missing.",
+  start:`age = 20\nif age >= 18\n    print("Adult")`, tests:[["The console should show `Adult`.",T`"Adult" in lines`],["Keep the `if age >= 18` check.",T`has(r'^if\s+age\s*>=\s*18\s*:')`]],
+  sol:`age = 20\nif age >= 18:\n    print("Adult")`, vs:[{"20":"35"},{"20":"18"}]},
+ {t:"Loop body not indented", x:"This should print each color on its own line. Read the error: Python tells you what it expected.",
+  start:`colors = ["red", "green", "blue"]\nfor c in colors:\nprint(c)`, tests:[["The console should show each color.",T`all(c in lines for c in colors) and len(lines) == 3`]],
+  sol:`colors = ["red", "green", "blue"]\nfor c in colors:\n    print(c)`, vs:[{"red":"pink","green":"gold","blue":"gray"},{"red":"cyan","green":"lime","blue":"plum"}]},
+ {t:"Text plus a number", x:"This should print `Age: 30`. Python won't add a string and a number together. Fix the print line and keep `age` a number.",
+  start:`age = 30\nprint("Age: " + age)`, tests:[["The console should show `Age: 30`.",T`"Age: 30" in lines`],["`age` should still be a number (no quotes).",T`type(age) is int`]],
+  sol:`age = 30\nprint("Age: " + str(age))`, vs:[{"30":"41"},{"30":"9"}]},
+ {t:"Typo in a name", x:"This should print `15`. Read the error carefully: it says which name Python doesn't know.",
+  start:`total = 10\ntotal = total + 5\nprint(totl)`, tests:[["The console should show `15`.",T`"15" in lines`]],
+  sol:`total = 10\ntotal = total + 5\nprint(total)`, vs:[{"10":"20","15":"25"},{"10":"7","15":"12"}]},
+ {t:"Off by one", x:"This should print the last number in the list. Remember that indexes start at `0`.",
+  start:`nums = [10, 20, 30]\nprint(nums[3])`, tests:[["The console should show `30`.",T`"30" in lines`],["Don't change the list.",T`nums == [10, 20, 30]`]],
+  sol:`nums = [10, 20, 30]\nprint(nums[2])`, vs:[{"10":"4","20":"8","30":"12"},{"10":"7","20":"14","30":"21"}]},
+ {t:"One equals or two?", x:"This should print `x is five`. One `=` stores a value. Comparing needs something else.",
+  start:`x = 5\nif x = 5:\n    print("x is five")`, tests:[["The console should show `x is five`.",T`"x is five" in lines`],["You should compare with `==`.",T`has(r'^if\s+x\s*==\s*5\s*:')`]],
+  sol:`x = 5\nif x == 5:\n    print("x is five")`},
+ {t:"The total keeps resetting", x:"This should print the sum of the prices, `10`, but it prints `5`. There's no error this time: the code runs but does the wrong thing. Trace it line by line.",
+  start:`prices = [2, 3, 5]\nfor p in prices:\n    total = 0\n    total += p\nprint(total)`, tests:[["The console should show `10`.",T`"10" in lines and total == 10`],["`total = 0` should happen once, before the loop.",T`has(r'^total\s*=\s*0') and not has(r'^\s+total\s*=\s*0')`]],
+  sol:`prices = [2, 3, 5]\ntotal = 0\nfor p in prices:\n    total += p\nprint(total)`, vs:[{"[2, 3, 5]":"[4, 1, 6]","`10`":"`11`","`5`":"`6`","\"10\"":"\"11\"","== 10":"== 11"},{"[2, 3, 5]":"[5, 5, 2]","`10`":"`12`","`5`":"`2`","\"10\"":"\"12\"","== 10":"== 12"}]},
+ {t:"Forgot to return", x:"This should print `8`, but it prints `None`. A function only gives back a value if it uses `return`.",
+  start:`def double(n):\n    n * 2\n\nprint(double(4))`, tests:[["The console should show `8`.",T`"8" in lines`],["`double(5)` should return `10`.",T`double(5) == 10`]],
+  sol:`def double(n):\n    return n * 2\n\nprint(double(4))`, vs:[{"double(4)":"double(7)","`8`":"`14`","\"8\"":"\"14\""},{"double(4)":"double(30)","`8`":"`60`","\"8\"":"\"60\""}]},
+ {t:"A loop that never ends", x:"This should count down `3`, `2`, `1` and then print `Done`. It runs forever, so Python stops it after 4 seconds. What never changes inside the loop?",
+  start:`count = 3\nwhile count > 0:\n    print(count)\nprint("Done")`, tests:[["The console should show `3`, `2`, `1`, `Done` and nothing else.",T`lines == ["3", "2", "1", "Done"]`]],
+  sol:`count = 3\nwhile count > 0:\n    print(count)\n    count -= 1\nprint("Done")`, vs:[{"Done":"Liftoff!"},{"Done":"Time's up"}]},
+ {t:"Text that looks like a number", x:"This should print `8`. `a` is the text `\"5\"`, not the number 5. Convert it with `int()` inside the print, and leave `a` and `b` as they are.",
+  start:`a = "5"\nb = 3\nprint(a + b)`, tests:[["The console should show `8`.",T`"8" in lines`],["Don't change `a` or `b`.",T`a == "5" and b == 3`]],
+  sol:`a = "5"\nb = 3\nprint(int(a) + b)`, vs:[{"\"5\"":"\"12\"","`8`":"`15`","\"8\"":"\"15\"","the number 5":"the number 12"},{"\"5\"":"\"40\"","`8`":"`43`","\"8\"":"\"43\"","the number 5":"the number 40"}]},
+ {t:"Wrong dictionary key", x:"This should print Ann's age, `30`. Dictionary keys must match exactly, including uppercase and lowercase. Fix the lookup, not the dictionary.",
+  start:`ages = {"ann": 30, "bo": 25}\nprint(ages["Ann"])`, tests:[["The console should show `30`.",T`"30" in lines`],["Don't change the dictionary.",T`ages == {"ann": 30, "bo": 25}`]],
+  sol:`ages = {"ann": 30, "bo": 25}\nprint(ages["ann"])`, vs:[{"30":"27"},{"30":"64"}]}
+]});
+
+/* Predict the Output: read `code`, type what it prints. */
+WS.push({ id:"predict", cat:"predict", level:"Easy", title:"Predict the Output: Easy", blurb:"Read code and work out exactly what it prints before you run it.", steps:[
+ {t:"Changing a variable", code:`x = 5\nx = x + 3\nprint(x)`, why:"Python runs top to bottom. `x = x + 3` takes the old value of `x`, adds 3, and stores the result back in `x`.",
+  vs:[{"5":"7","3":"4"},{"5":"10","3":"6"}]},
+ {t:"Joining and counting", code:`name = "Sam"\nprint("Hi " + name)\nprint(len(name))`, why:"`+` joins two strings into one. `len()` counts every character, including spaces.",
+  vs:[{"Sam":"Alexa"},{"Sam":"Jo Jo"}]},
+ {t:"Three kinds of division", code:`print(7 // 2)\nprint(7 % 2)\nprint(7 / 2)`, why:"`//` keeps only the whole-number part, `%` gives the remainder, and `/` always gives a float (a number with a decimal point).",
+  vs:[{"7":"11"},{"7":"9","2":"4"}]},
+ {t:"Index and slice", code:`word = "python"\nprint(word[0])\nprint(word[-1])\nprint(word[1:4])`, why:"Indexes start at 0, and `-1` is the last character. A slice like `[1:4]` includes index 1 but stops before index 4.",
+  vs:[{"python":"banana"},{"python":"coding"}]},
+ {t:"Looping with range", code:`for i in range(3):\n    print(i * 2)`, why:"`range(n)` starts at 0 and stops before `n`. Each number runs through the loop body once.",
+  vs:[{"3":"4","2":"3"},{"3":"5","2":"10"}]},
+ {t:"if, elif, else", code:`temp = 72\nif temp > 85:\n    print("hot")\nelif temp > 60:\n    print("nice")\nelse:\n    print("cold")`, why:"Python checks each condition from the top and runs only the first one that's True. The rest are skipped.",
+  vs:[{"72":"90"},{"72":"45"}]},
+ {t:"List methods", code:`nums = [3, 1, 2]\nnums.append(5)\nnums.sort()\nprint(nums)\nprint(len(nums))`, why:"`.append()` adds to the end, then `.sort()` puts everything in order. Printing a list shows the square brackets and commas.",
+  vs:[{"[3, 1, 2]":"[8, 4, 6]","append(5)":"append(1)"},{"[3, 1, 2]":"[2, 9, 7]","append(5)":"append(3)"}]},
+ {t:"while loop", code:`n = 1\nwhile n < 20:\n    n = n * 2\nprint(n)`, why:"The condition is checked before each pass. The last pass can push `n` past the limit, and then the loop stops.",
+  vs:[{"20":"50"},{"20":"100","2":"3"}]},
+ {t:"Functions", code:`def add(a, b):\n    return a + b\n\nprint(add(2, 3))\nprint(add("ha", "ha"))`, why:"The same function works on numbers and on strings. `+` adds numbers but joins strings.",
+  vs:[{"2, 3":"10, -4","\"ha\", \"ha\"":"\"to\", \"day\""},{"2, 3":"7, 7","\"ha\", \"ha\"":"\"3\", \"4\""}]},
+ {t:"Dictionaries", code:`stock = {"apples": 3, "pears": 0}\nstock["apples"] += 2\nprint(stock["apples"])\nprint("pears" in stock)\nprint(len(stock))`, why:"`+=` adds to the value stored under that key. `in` checks the keys, even when the value is 0. `len()` counts the keys.",
+  vs:[{"+= 2":"+= 10"},{"\"pears\" in":"\"plums\" in"}]},
+ {t:"Skipping with continue", code:`total = 0\nfor n in [4, 7, 2, 9]:\n    if n > 6:\n        continue\n    total += n\nprint(total)`, why:"`continue` jumps straight to the next number, so any number that matches the `if` never gets added.",
+  vs:[{"[4, 7, 2, 9]":"[5, 8, 1, 3]"},{"> 6":"> 3"}]},
+ {t:"Copying a value", code:`a = 1\nb = a\na = 5\nprint(a, b)`, why:"`b = a` copies the number `a` had at that moment. Changing `a` later doesn't change `b`. A comma in `print()` puts a space between the values.",
+  vs:[{"1":"8","5":"3"}]}
+]});
+
+/* Medium and Hard practice. expect() makes one check per output line, plus one that nothing else prints. */
+const expect = (...ls) => [...ls.map(l => ["The console should show `" + l + "`.", JSON.stringify(l) + " in lines"]), ["Nothing else should print.", "lines == " + JSON.stringify(ls)]];
+WS.push({ id:"bugs2", cat:"bugs", level:"Medium", title:"Fix the Bugs: Medium", blurb:"Short programs with 2 bugs each.", steps:[
+ {t:"Party guest list", x:"This program counts the guests and welcomes each one. There are 2 bugs. Fix one, run it again, and see what Python complains about next.",
+  start:`guests = ["Ana", "Ben", "Cy"]
+guests.append("Dee")
+print("Guests: " + len(guests))
+for g in guests
+    print("Welcome, " + g)`,
+  sol:`guests = ["Ana", "Ben", "Cy"]
+guests.append("Dee")
+print("Guests: " + str(len(guests)))
+for g in guests:
+    print("Welcome, " + g)`,
+  tests:expect("Guests: 4", "Welcome, Ana", "Welcome, Ben", "Welcome, Cy", "Welcome, Dee")},
+ {t:"Average temperature", x:"This should add up the temperatures and print their average, `75.0`. There are 2 bugs: one crashes, and one gives the wrong answer.",
+  start:`temps = [70, 75, 80]
+total = 0
+for t in temps:
+    total = t
+average = total / len(temp)
+print(f"Average: {average}")`,
+  sol:`temps = [70, 75, 80]
+total = 0
+for t in temps:
+    total += t
+average = total / len(temps)
+print(f"Average: {average}")`,
+  tests:expect("Average: 75.0")},
+ {t:"Even or odd", x:"This should say whether each number from 1 to 4 is even or odd. There are 2 bugs.",
+  start:`def check(n):
+    if n % 2 = 0:
+        return "even"
+    else:
+        return "odd"
+
+for n in range(1, 5):
+print(n, check(n))`,
+  sol:`def check(n):
+    if n % 2 == 0:
+        return "even"
+    else:
+        return "odd"
+
+for n in range(1, 5):
+    print(n, check(n))`,
+  tests:expect("1 odd", "2 even", "3 odd", "4 even")},
+ {t:"Shopping cart", x:"This adds up the price of everything in the cart, then offers free delivery when the total is over 2. There are 2 bugs.",
+  start:`prices = {"apple": 0.5, "bread": 2.0, "milk": 1.5}
+cart = ["apple", "apple", "milk"]
+total = 0
+for item in cart:
+    total += prices[Item]
+print("Total:" total)
+if total > 2:
+    print("Free delivery!")`,
+  sol:`prices = {"apple": 0.5, "bread": 2.0, "milk": 1.5}
+cart = ["apple", "apple", "milk"]
+total = 0
+for item in cart:
+    total += prices[item]
+print("Total:", total)
+if total > 2:
+    print("Free delivery!")`,
+  tests:expect("Total: 2.5", "Free delivery!")},
+ {t:"Countdown timer", x:"This should count down from 5 to 1 and then print `Time's up!`. There are 2 bugs, and neither one gives an error message. Trace the loop by hand.",
+  start:`seconds = 5
+while seconds >= 0:
+    print(seconds)
+    seconds =- 1
+print("Time's up!")`,
+  sol:`seconds = 5
+while seconds > 0:
+    print(seconds)
+    seconds -= 1
+print("Time's up!")`,
+  tests:expect("5", "4", "3", "2", "1", "Time's up!")},
+ {t:"Longest word", x:"This should find the longest word in the list (the first one, if there's a tie) and print how many letters it has. There are 2 bugs.",
+  start:`words = ["sun", "planet", "moon", "galaxy", "star"]
+longest = ""
+for w in words:
+    if len(w) > len(longest):
+        longest == w
+print("Longest word: " + longest)
+print("Letters:", len(longest)`,
+  sol:`words = ["sun", "planet", "moon", "galaxy", "star"]
+longest = ""
+for w in words:
+    if len(w) > len(longest):
+        longest = w
+print("Longest word: " + longest)
+print("Letters:", len(longest))`,
+  tests:expect("Longest word: planet", "Letters: 6")},
+ {t:"Grade report", x:"A score of 90 or more is an A, 80 or more is a B, and anything lower is a C. This should print a letter for each student. There are 2 bugs.",
+  start:`def letter(score):
+    if score > 90:
+        return "A"
+    elif score >= 80:
+        return "B"
+    else:
+        return "C"
+
+scores = {"ana": 90, "ben": 82, "cy": 71}
+for name, score in scores.items:
+    print(name.title() + ": " + letter(score))`,
+  sol:`def letter(score):
+    if score >= 90:
+        return "A"
+    elif score >= 80:
+        return "B"
+    else:
+        return "C"
+
+scores = {"ana": 90, "ben": 82, "cy": 71}
+for name, score in scores.items():
+    print(name.title() + ": " + letter(score))`,
+  tests:expect("Ana: A", "Ben: B", "Cy: C")},
+ {t:"Word counter", x:"This counts how many times each word appears. It should print how many times `three` appears, then how many different words there are. There are 2 bugs.",
+  start:`text = "one two two three three three"
+counts = {}
+for word in text.split:
+    if word in counts:
+        counts[word] += 1
+    else:
+        counts[word] = 0
+print(counts["three"])
+print(len(counts))`,
+  sol:`text = "one two two three three three"
+counts = {}
+for word in text.split():
+    if word in counts:
+        counts[word] += 1
+    else:
+        counts[word] = 1
+print(counts["three"])
+print(len(counts))`,
+  tests:expect("3", "3")}
+]});
+WS.push({ id:"bugs3", cat:"bugs", level:"Hard", title:"Fix the Bugs: Hard", blurb:"Small projects of about 25 lines with 3 bugs each.", steps:[
+ {t:"Gradebook", x:"This prints each student's average and letter grade, then the top student. There are 3 bugs. Some crash, and some just give the wrong answer, so compare the output with the checklist.",
+  start:`students = {
+    "ana": [90, 85, 100],
+    "ben": [70, 65, 80],
+    "cy": [88, 92, 79],
+}
+
+def average(nums):
+    total = 0
+    for n in nums:
+        total += n
+    return total / len(num)
+
+def letter(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "C"
+    elif avg >= 70:
+        return "C"
+    else:
+        return "F"
+
+best_name = ""
+best_avg = 0
+for name, scores in students.items():
+    avg = average(scores)
+    print(f"{name.title()}: {round(avg, 1)} {letter(avg)}")
+    if avg > best_avg:
+        best_avg = avg
+print(f"Top student: {best_name.title()}")`,
+  sol:`students = {
+    "ana": [90, 85, 100],
+    "ben": [70, 65, 80],
+    "cy": [88, 92, 79],
+}
+
+def average(nums):
+    total = 0
+    for n in nums:
+        total += n
+    return total / len(nums)
+
+def letter(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    else:
+        return "F"
+
+best_name = ""
+best_avg = 0
+for name, scores in students.items():
+    avg = average(scores)
+    print(f"{name.title()}: {round(avg, 1)} {letter(avg)}")
+    if avg > best_avg:
+        best_avg = avg
+        best_name = name
+print(f"Top student: {best_name.title()}")`,
+  tests:expect("Ana: 91.7 A", "Ben: 71.7 C", "Cy: 86.3 B", "Top student: Ana")},
+ {t:"Bank account", x:"The account starts at 100. It should deposit 50, withdraw 30, refuse to withdraw 500 (not enough money), then withdraw 20. Each function returns the new balance. There are 3 bugs.",
+  start:`history = []
+
+def deposit(balance, amount):
+    history.append(f"+{amount}")
+    return balance + amount
+
+def withdraw(balance, amount):
+    if amount < balance:
+        print(f"Can't take out {amount}")
+        return balance
+    history.apend(f"-{amount}")
+    return balance - amount
+
+balance = 100
+balance = deposit(balance, 50)
+balance = withdraw(balance, 30)
+balance = withdraw(balance, 500)
+withdraw(balance, 20)
+
+print("Balance:", balance)
+print("History:", ", ".join(history))`,
+  sol:`history = []
+
+def deposit(balance, amount):
+    history.append(f"+{amount}")
+    return balance + amount
+
+def withdraw(balance, amount):
+    if amount > balance:
+        print(f"Can't take out {amount}")
+        return balance
+    history.append(f"-{amount}")
+    return balance - amount
+
+balance = 100
+balance = deposit(balance, 50)
+balance = withdraw(balance, 30)
+balance = withdraw(balance, 500)
+balance = withdraw(balance, 20)
+
+print("Balance:", balance)
+print("History:", ", ".join(history))`,
+  tests:expect("Can't take out 500", "Balance: 100", "History: +50, -30, -20")},
+ {t:"Inventory restock", x:"Anything with fewer than 5 in stock should be listed as low and restocked back up to 10. Then it prints the total number of units ordered. There are 3 bugs.",
+  start:`inventory = {"pens": 12, "paper": 3, "ink": 0, "tape": 7}
+low = []
+
+for item, count in inventory.items():
+    if count > 5:
+        low.append(item)
+
+print("Low stock:", low)
+
+order = {}
+for item in low:
+    order[item] = 10 - inventory[item]
+
+total_units = 0
+for item, qty in order:
+    total_units = qty
+    print(f"Order {qty} {item}")
+
+print("Total units:", total_units)`,
+  sol:`inventory = {"pens": 12, "paper": 3, "ink": 0, "tape": 7}
+low = []
+
+for item, count in inventory.items():
+    if count < 5:
+        low.append(item)
+
+print("Low stock:", low)
+
+order = {}
+for item in low:
+    order[item] = 10 - inventory[item]
+
+total_units = 0
+for item, qty in order.items():
+    total_units += qty
+    print(f"Order {qty} {item}")
+
+print("Total units:", total_units)`,
+  tests:expect("Low stock: ['paper', 'ink']", "Order 7 paper", "Order 10 ink", "Total units: 17")},
+ {t:"Password checker", x:"A strong password has at least 8 characters, a number and a capital letter. `ch.isdigit()` is `True` when a character is a digit. This checks three passwords and lists what each one is missing. There are 3 bugs.",
+  start:`def check_password(pw):
+    problems = []
+    if len(pw) < 8:
+        problems.append("too short")
+    has_digit = False
+    for ch in pw:
+        if ch.isdigit:
+            has_digit = True
+    if not has_digit:
+        problems.append("needs a number")
+    if pw.lower() = pw:
+        problems.append("needs a capital letter")
+        return problems
+
+passwords = ["cat", "password1", "Sunshine99"]
+for pw in passwords:
+    result = check_password(pw)
+    if len(result) == 0:
+        print(pw + ": strong")
+    else:
+        print(pw + ": " + ", ".join(result))`,
+  sol:`def check_password(pw):
+    problems = []
+    if len(pw) < 8:
+        problems.append("too short")
+    has_digit = False
+    for ch in pw:
+        if ch.isdigit():
+            has_digit = True
+    if not has_digit:
+        problems.append("needs a number")
+    if pw.lower() == pw:
+        problems.append("needs a capital letter")
+    return problems
+
+passwords = ["cat", "password1", "Sunshine99"]
+for pw in passwords:
+    result = check_password(pw)
+    if len(result) == 0:
+        print(pw + ": strong")
+    else:
+        print(pw + ": " + ", ".join(result))`,
+  tests:expect("cat: too short, needs a number, needs a capital letter", "password1: needs a capital letter", "Sunshine99: strong")},
+ {t:"Weekly temperatures", x:"This finds the hottest day, counts the warm days (75 or more) and prints the average. There are 3 bugs.",
+  start:`readings = [68, 72, 75, 71, 80, 77, 65]
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+hottest = readings[0]
+hottest_day = days[0]
+for i in range(len(readings) + 1):
+    if readings[i] > hottest:
+        hottest = readings[i]
+        hottest_day = day[i]
+
+warm_days = 0
+for r in readings:
+    if r > 75:
+        warm_days += 1
+
+average = sum(readings) / len(readings)
+
+print(f"Hottest: {hottest_day} ({hottest})")
+print(f"Warm days: {warm_days}")
+print(f"Average: {round(average, 1)}")`,
+  sol:`readings = [68, 72, 75, 71, 80, 77, 65]
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+hottest = readings[0]
+hottest_day = days[0]
+for i in range(len(readings)):
+    if readings[i] > hottest:
+        hottest = readings[i]
+        hottest_day = days[i]
+
+warm_days = 0
+for r in readings:
+    if r >= 75:
+        warm_days += 1
+
+average = sum(readings) / len(readings)
+
+print(f"Hottest: {hottest_day} ({hottest})")
+print(f"Warm days: {warm_days}")
+print(f"Average: {round(average, 1)}")`,
+  tests:expect("Hottest: Fri (80)", "Warm days: 3", "Average: 72.6")},
+ {t:"Word game scores", x:"Each letter scores the points in `letter_points`. Any letter not listed scores 2, and capital letters count the same as lowercase. It should score each word and pick the best one. There are 3 bugs.",
+  start:`letter_points = {"a": 1, "e": 1, "i": 1, "o": 1, "u": 1, "x": 8, "q": 10, "z": 10}
+
+def score(word):
+    total = 0
+    for ch in word:
+        if ch in letter_points:
+            total += letter_points[ch]
+        else:
+            total += 2
+        return total
+
+words = ["Quiz", "apple", "box"]
+best = ""
+for w in words:
+    s = score(w)
+    print(f"{w}: {s}")
+    if best == "" or s > best:
+        best = w
+print("Best word:", best)`,
+  sol:`letter_points = {"a": 1, "e": 1, "i": 1, "o": 1, "u": 1, "x": 8, "q": 10, "z": 10}
+
+def score(word):
+    total = 0
+    for ch in word.lower():
+        if ch in letter_points:
+            total += letter_points[ch]
+        else:
+            total += 2
+    return total
+
+words = ["Quiz", "apple", "box"]
+best = ""
+for w in words:
+    s = score(w)
+    print(f"{w}: {s}")
+    if best == "" or s > score(best):
+        best = w
+print("Best word:", best)`,
+  tests:expect("Quiz: 22", "apple: 8", "box: 11", "Best word: Quiz")}
+]});
+WS.push({ id:"predict2", cat:"predict", level:"Medium", title:"Predict the Output: Medium", blurb:"Loops inside loops, functions calling functions, building strings.", steps:[
+ {t:"Repeating a string", code:`for i in range(1, 4):
+    print(i * "*")`, why:"A number times a string repeats the string that many times. `range(1, 4)` gives 1, 2 and 3.",
+  vs:[{"4":"5"},{"\"*\"":"\"ab\""}]},
+ {t:"Functions inside functions", code:`def double(n):
+    return n * 2
+
+def add_one(n):
+    return n + 1
+
+print(add_one(double(3)))
+print(double(add_one(3)))`, why:"Python works from the inside out: it runs the inner call first and passes its result to the outer one. Order matters.",
+  vs:[{"(3)":"(5)"},{"(3)":"(10)"}]},
+ {t:"Building a string", code:`word = "cat"
+result = ""
+for ch in word:
+    result = ch + result
+print(result)`, why:"Each new letter goes in front of what's already there, so the word comes out reversed.",
+  vs:[{"cat":"stop"},{"cat":"drawer"}]},
+ {t:"Changing a list", code:`nums = [10, 20, 30, 40]
+nums[1] = 99
+nums.remove(30)
+print(nums)
+print(nums[-1])`, why:"`nums[1] = 99` replaces the second item. `.remove(30)` deletes the value 30, not the item at index 30.",
+  vs:[{"99":"5"},{"nums.remove(30)":"nums.remove(10)"}]},
+ {t:"Two variables in a loop", code:`a = 0
+b = 10
+while a < b:
+    a += 3
+    b -= 1
+print(a, b)`, why:"Write down `a` and `b` after every pass. The loop checks `a < b` before each pass and stops as soon as it's False.",
+  vs:[{"10":"20"},{"+= 3":"+= 2"}]},
+ {t:"Filtering a dictionary", code:`ages = {"ann": 31, "bo": 18, "cy": 25}
+for name, age in ages.items():
+    if age >= 21:
+        print(name)`, why:"The loop visits every key and value in order, but only prints the names that pass the `if`.",
+  vs:[{"18":"22"},{"31":"17","25":"40"}]},
+ {t:"Nested loops", code:`for row in range(2):
+    for col in range(3):
+        print(row, col)`, why:"The inner loop runs all the way through for each pass of the outer loop. 2 rows × 3 columns = 6 lines.",
+  vs:[{"range(2)":"range(3)","range(3)":"range(2)"}]},
+ {t:"print vs return", code:`def greet(name):
+    print("Hi " + name)
+    return len(name)
+
+n = greet("Sam")
+print(n + 1)`, why:"Calling `greet` prints right away. The value it returns goes into `n`, which is printed later.",
+  vs:[{"Sam":"Alexander"},{"Sam":"Bo","+ 1":"* 10"}]}
+]});
+WS.push({ id:"predict3", cat:"predict", level:"Hard", title:"Predict the Output: Hard", blurb:"Trace longer code: shared lists, loops with break and continue, digits.", steps:[
+ {t:"Two names, one list", code:`a = [1, 2]
+b = a
+b.append(3)
+c = a[:]
+c.append(4)
+print(a)
+print(len(c))`, why:"`b = a` doesn't copy the list. It gives the same list a second name, so changing `b` changes `a`. `a[:]` makes a real copy.",
+  vs:[{"b.append(3)":"b.append(9)"},{"[1, 2]":"[5]"}]},
+ {t:"break and continue", code:`total = 0
+count = 0
+for n in [5, 12, 7, 20, 3]:
+    if n > 15:
+        break
+    if n % 2 == 0:
+        continue
+    total += n
+    count += 1
+print(total, count)`, why:"Even numbers are skipped, and the first number over 15 ends the loop completely, so nothing after it counts.",
+  vs:[{"[5, 12, 7, 20, 3]":"[9, 4, 11, 1, 30]"},{"[5, 12, 7, 20, 3]":"[3, 18, 5, 2, 9]"}]},
+ {t:"A function changes a list", code:`def add_item(items, thing):
+    items.append(thing)
+    return len(items)
+
+bag = ["pen"]
+n = add_item(bag, "cup")
+n = add_item(bag, "map")
+print(n)
+print(bag)`, why:"The function gets the same list as `bag`, not a copy, so its `.append()` changes `bag` itself.",
+  vs:[{"\"cup\"":"\"key\"","\"map\"":"\"gum\""},{"[\"pen\"]":"[\"pen\", \"ink\"]"}]},
+ {t:"Chained string methods", code:`s = "  Hello World  "
+t = s.strip().lower().replace("o", "0")
+print(t)
+print(len(s) - len(t))`, why:"The methods run left to right, each on the result of the one before. `.strip()` removed 4 spaces, and `.replace()` doesn't change the length.",
+  vs:[{"Hello World":"Good Food"},{"(\"o\", \"0\")":"(\"l\", \"L\")"}]},
+ {t:"Most vowels", code:`def count_vowels(word):
+    n = 0
+    for ch in word:
+        if ch in "aeiou":
+            n += 1
+    return n
+
+words = ["sky", "banana", "tree"]
+best = words[0]
+for w in words:
+    if count_vowels(w) > count_vowels(best):
+        best = w
+print(best, count_vowels(best))`, why:"`best` only changes when a word has more vowels than the current best. A tie keeps the earlier word.",
+  vs:[{"\"banana\"":"\"onion\"","\"tree\"":"\"queue\""},{"\"sky\", \"banana\", \"tree\"":"\"area\", \"idea\", \"gym\""}]},
+ {t:"Pulling digits apart", code:`n = 1234
+digits = 0
+total = 0
+while n > 0:
+    total += n % 10
+    n = n // 10
+    digits += 1
+print(digits, total)`, why:"`n % 10` is the last digit, and `n // 10` chops it off. The loop repeats until no digits are left.",
+  vs:[{"1234":"907"},{"1234":"55555"}]}
+]});
+
+/* Rep variations: rep 1 uses the original. Later reps swap these names and numbers everywhere in the step. */
+/* Guided projects: one bigger program per project. */
+WS.push({ id:"budget", cat:"projects", reps:1, title:"Build a Budget Tracker", blurb:"Track spending, totals by category and budget warnings.", steps:[
+ {"t": "Set a budget", "x": "You're building a tracker that adds up what you spend and warns you before you run out. Start with the data: create `budget = 500` and an empty list `expenses = []`.", "tests": [["`budget` should be `500`.", "budget == 500"], ["`expenses` should be an empty list.", "expenses == []"]], "sol": "budget = 500\nexpenses = []"},
+ {"t": "A function to add expenses", "x": "Each expense will be a dictionary with a name, an amount and a category. Below your variables, define `add_expense(name, amount, category)` that appends `{\"name\": name, \"amount\": amount, \"category\": category}` to `expenses`.", "tests": [["You should define `add_expense(name, amount, category)`.", "has(r'^def\\s+add_expense\\s*\\(\\s*name\\s*,\\s*amount\\s*,\\s*category\\s*\\)\\s*:')"], ["Calling it should append a dictionary to `expenses`.", "(add_expense(\"Test\", 1, \"x\"), expenses[-1])[1] == {\"name\": \"Test\", \"amount\": 1, \"category\": \"x\"}"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})"},
+ {"t": "Add some expenses", "x": "At the bottom, call `add_expense` four times:\n`\"Rent\", 300, \"home\"`, then `\"Groceries\", 85.5, \"food\"`, then `\"Coffee\", 4.25, \"food\"`, then `\"Bus pass\", 40, \"travel\"`.", "tests": [["`expenses` should hold 4 expenses.", "len(expenses) == 4"], ["They should be in order: Rent, Groceries, Coffee, Bus pass.", "[e[\"name\"] for e in expenses] == [\"Rent\", \"Groceries\", \"Coffee\", \"Bus pass\"]"], ["The amounts should be 300, 85.5, 4.25 and 40.", "[e[\"amount\"] for e in expenses] == [300, 85.5, 4.25, 40]"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")"},
+ {"t": "Add up the total", "x": "Under `add_expense`, define `total_spent()`. Start `total = 0`, loop `for e in expenses:` adding `e[\"amount\"]`, then `return total`.", "tests": [["You should define `total_spent()`.", "has(r'^def\\s+total_spent\\s*\\(\\s*\\)\\s*:')"], ["`total_spent()` should return `429.75`.", "total_spent() == 429.75"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")"},
+ {"t": "Show the total", "x": "At the bottom, store `spent = total_spent()`. Then print it as money with `:.2f`, which always shows 2 decimal places: `print(f\"Spent: ${spent:.2f}\")`.", "tests": [["You should assign `spent = total_spent()`.", "has(r'^spent\\s*=\\s*total_spent\\(\\s*\\)')"], ["You should use `:.2f` in your f-string.", "':.2f}' in code"], ["The console should show `Spent: $429.75`.", "\"Spent: $429.75\" in lines"], ["Nothing else should print.", "lines == [\"Spent: $429.75\"]"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")\n\nspent = total_spent()\nprint(f\"Spent: ${spent:.2f}\")"},
+ {"t": "What's left", "x": "Create `left = budget - spent` and print it the same way: `Left: $70.25`.", "tests": [["You should assign `left = budget - spent`.", "has(r'^left\\s*=\\s*budget\\s*-\\s*spent')"], ["The console should show `Spent: $429.75`.", "\"Spent: $429.75\" in lines"], ["The console should show `Left: $70.25`.", "\"Left: $70.25\" in lines"], ["Nothing else should print.", "lines == [\"Spent: $429.75\", \"Left: $70.25\"]"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")\n\nspent = total_spent()\nprint(f\"Spent: ${spent:.2f}\")\nleft = budget - spent\nprint(f\"Left: ${left:.2f}\")"},
+ {"t": "Warn the user", "x": "Add a warning. If `left < 0`, print `\"Over budget!\"`. `elif left < 100`, print `\"Careful, less than $100 left.\"`. `else`, print `\"You're on track.\"`", "tests": [["You should check `if left < 0:`.", "has(r'^if\\s+left\\s*<\\s*0\\s*:')"], ["You should have `elif left < 100:`.", "has(r'^elif\\s+left\\s*<\\s*100\\s*:')"], ["You should have an `else:` that prints `You're on track.`", "has(r'^else\\s*:') and \"You're on track.\" in code"], ["The console should show `Spent: $429.75`.", "\"Spent: $429.75\" in lines"], ["The console should show `Left: $70.25`.", "\"Left: $70.25\" in lines"], ["The console should show `Careful, less than $100 left.`.", "\"Careful, less than $100 left.\" in lines"], ["Nothing else should print.", "lines == [\"Spent: $429.75\", \"Left: $70.25\", \"Careful, less than $100 left.\"]"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")\n\nspent = total_spent()\nprint(f\"Spent: ${spent:.2f}\")\nleft = budget - spent\nprint(f\"Left: ${left:.2f}\")\nif left < 0:\n    print(\"Over budget!\")\nelif left < 100:\n    print(\"Careful, less than $100 left.\")\nelse:\n    print(\"You're on track.\")"},
+ {"t": "Percent used", "x": "Work out how much of the budget is gone: `used = spent / budget * 100`. Print it with no decimals using `:.0f`: `Used 86% of the budget`.", "tests": [["You should assign `used = spent / budget * 100`.", "has(r'^used\\s*=\\s*spent\\s*/\\s*budget\\s*\\*\\s*100')"], ["The console should show `Spent: $429.75`.", "\"Spent: $429.75\" in lines"], ["The console should show `Left: $70.25`.", "\"Left: $70.25\" in lines"], ["The console should show `Careful, less than $100 left.`.", "\"Careful, less than $100 left.\" in lines"], ["The console should show `Used 86% of the budget`.", "\"Used 86% of the budget\" in lines"], ["Nothing else should print.", "lines == [\"Spent: $429.75\", \"Left: $70.25\", \"Careful, less than $100 left.\", \"Used 86% of the budget\"]"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")\n\nspent = total_spent()\nprint(f\"Spent: ${spent:.2f}\")\nleft = budget - spent\nprint(f\"Left: ${left:.2f}\")\nif left < 0:\n    print(\"Over budget!\")\nelif left < 100:\n    print(\"Careful, less than $100 left.\")\nelse:\n    print(\"You're on track.\")\nused = spent / budget * 100\nprint(f\"Used {used:.0f}% of the budget\")"},
+ {"t": "List every expense", "x": "Under `total_spent`, define `show_expenses()`. Loop `for i, e in enumerate(expenses, start=1):` and print `f\"{i}. {e['name']}: ${e['amount']:.2f}\"`. Then call `show_expenses()` right after your four `add_expense` lines.", "tests": [["You should define `show_expenses()`.", "has(r'^def\\s+show_expenses\\s*\\(\\s*\\)\\s*:')"], ["You should use `enumerate(expenses, start=1)`.", "has(r'enumerate\\(\\s*expenses\\s*,\\s*start\\s*=\\s*1\\s*\\)')"], ["The console should show `1. Rent: $300.00`.", "\"1. Rent: $300.00\" in lines"], ["The console should show `2. Groceries: $85.50`.", "\"2. Groceries: $85.50\" in lines"], ["The console should show `3. Coffee: $4.25`.", "\"3. Coffee: $4.25\" in lines"], ["The console should show `4. Bus pass: $40.00`.", "\"4. Bus pass: $40.00\" in lines"], ["The console should show `Spent: $429.75`.", "\"Spent: $429.75\" in lines"], ["The console should show `Left: $70.25`.", "\"Left: $70.25\" in lines"], ["The console should show `Careful, less than $100 left.`.", "\"Careful, less than $100 left.\" in lines"], ["The console should show `Used 86% of the budget`.", "\"Used 86% of the budget\" in lines"], ["Nothing else should print.", "lines == [\"1. Rent: $300.00\", \"2. Groceries: $85.50\", \"3. Coffee: $4.25\", \"4. Bus pass: $40.00\", \"Spent: $429.75\", \"Left: $70.25\", \"Careful, less than $100 left.\", \"Used 86% of the budget\"]"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\ndef show_expenses():\n    for i, e in enumerate(expenses, start=1):\n        print(f\"{i}. {e['name']}: ${e['amount']:.2f}\")\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")\n\nshow_expenses()\n\nspent = total_spent()\nprint(f\"Spent: ${spent:.2f}\")\nleft = budget - spent\nprint(f\"Left: ${left:.2f}\")\nif left < 0:\n    print(\"Over budget!\")\nelif left < 100:\n    print(\"Careful, less than $100 left.\")\nelse:\n    print(\"You're on track.\")\nused = spent / budget * 100\nprint(f\"Used {used:.0f}% of the budget\")"},
+ {"t": "Group by category", "x": "Under `show_expenses`, define `by_category()`. Make `totals = {}`. Loop over `expenses`; for each, store `cat = e[\"category\"]`. If `cat in totals`, add the amount to it. Otherwise set `totals[cat]` to the amount. Return `totals`.", "tests": [["You should define `by_category()`.", "has(r'^def\\s+by_category\\s*\\(\\s*\\)\\s*:')"], ["`by_category()` should return `{\"home\": 300, \"food\": 89.75, \"travel\": 40}`.", "by_category() == {\"home\": 300, \"food\": 89.75, \"travel\": 40}"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\ndef show_expenses():\n    for i, e in enumerate(expenses, start=1):\n        print(f\"{i}. {e['name']}: ${e['amount']:.2f}\")\n\ndef by_category():\n    totals = {}\n    for e in expenses:\n        cat = e[\"category\"]\n        if cat in totals:\n            totals[cat] += e[\"amount\"]\n        else:\n            totals[cat] = e[\"amount\"]\n    return totals\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")\n\nshow_expenses()\n\nspent = total_spent()\nprint(f\"Spent: ${spent:.2f}\")\nleft = budget - spent\nprint(f\"Left: ${left:.2f}\")\nif left < 0:\n    print(\"Over budget!\")\nelif left < 100:\n    print(\"Careful, less than $100 left.\")\nelse:\n    print(\"You're on track.\")\nused = spent / budget * 100\nprint(f\"Used {used:.0f}% of the budget\")"},
+ {"t": "Print the categories", "x": "At the bottom, loop `for cat, amount in by_category().items():` and print `f\"{cat}: ${amount:.2f}\"`.", "tests": [["You should loop over `by_category().items()`.", "has(r'^for\\s+cat\\s*,\\s*amount\\s+in\\s+by_category\\(\\s*\\)\\.items\\(\\s*\\)\\s*:')"], ["The console should show `home: $300.00`, `food: $89.75` and `travel: $40.00`.", "lines[-3:] == [\"home: $300.00\", \"food: $89.75\", \"travel: $40.00\"]"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\ndef show_expenses():\n    for i, e in enumerate(expenses, start=1):\n        print(f\"{i}. {e['name']}: ${e['amount']:.2f}\")\n\ndef by_category():\n    totals = {}\n    for e in expenses:\n        cat = e[\"category\"]\n        if cat in totals:\n            totals[cat] += e[\"amount\"]\n        else:\n            totals[cat] = e[\"amount\"]\n    return totals\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")\n\nshow_expenses()\n\nspent = total_spent()\nprint(f\"Spent: ${spent:.2f}\")\nleft = budget - spent\nprint(f\"Left: ${left:.2f}\")\nif left < 0:\n    print(\"Over budget!\")\nelif left < 100:\n    print(\"Careful, less than $100 left.\")\nelse:\n    print(\"You're on track.\")\nused = spent / budget * 100\nprint(f\"Used {used:.0f}% of the budget\")\nfor cat, amount in by_category().items():\n    print(f\"{cat}: ${amount:.2f}\")"},
+ {"t": "Find the biggest", "x": "Under `by_category`, define `biggest()`. Start with `top = expenses[0]`, loop over `expenses`, and when `e[\"amount\"] > top[\"amount\"]` set `top = e`. Return `top`. At the bottom, print `f\"Biggest: {biggest()['name']}\"`.", "tests": [["You should define `biggest()`.", "has(r'^def\\s+biggest\\s*\\(\\s*\\)\\s*:')"], ["`biggest()` should return the Rent expense.", "biggest()[\"name\"] == \"Rent\""], ["The last line should be `Biggest: Rent`.", "lines[-1] == \"Biggest: Rent\""]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\ndef show_expenses():\n    for i, e in enumerate(expenses, start=1):\n        print(f\"{i}. {e['name']}: ${e['amount']:.2f}\")\n\ndef by_category():\n    totals = {}\n    for e in expenses:\n        cat = e[\"category\"]\n        if cat in totals:\n            totals[cat] += e[\"amount\"]\n        else:\n            totals[cat] = e[\"amount\"]\n    return totals\n\ndef biggest():\n    top = expenses[0]\n    for e in expenses:\n        if e[\"amount\"] > top[\"amount\"]:\n            top = e\n    return top\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")\n\nshow_expenses()\n\nspent = total_spent()\nprint(f\"Spent: ${spent:.2f}\")\nleft = budget - spent\nprint(f\"Left: ${left:.2f}\")\nif left < 0:\n    print(\"Over budget!\")\nelif left < 100:\n    print(\"Careful, less than $100 left.\")\nelse:\n    print(\"You're on track.\")\nused = spent / budget * 100\nprint(f\"Used {used:.0f}% of the budget\")\nfor cat, amount in by_category().items():\n    print(f\"{cat}: ${amount:.2f}\")\nprint(f\"Biggest: {biggest()['name']}\")"},
+ {"t": "Test the warning", "x": "Real programs get tested. After the Bus pass line, add `add_expense(\"Concert\", 120, \"fun\")` and check that your tracker now says you're over budget.", "tests": [["`expenses` should hold 5 expenses, ending with Concert.", "len(expenses) == 5 and expenses[-1] == {\"name\": \"Concert\", \"amount\": 120, \"category\": \"fun\"}"], ["The console should show `1. Rent: $300.00`.", "\"1. Rent: $300.00\" in lines"], ["The console should show `2. Groceries: $85.50`.", "\"2. Groceries: $85.50\" in lines"], ["The console should show `3. Coffee: $4.25`.", "\"3. Coffee: $4.25\" in lines"], ["The console should show `4. Bus pass: $40.00`.", "\"4. Bus pass: $40.00\" in lines"], ["The console should show `5. Concert: $120.00`.", "\"5. Concert: $120.00\" in lines"], ["The console should show `Spent: $549.75`.", "\"Spent: $549.75\" in lines"], ["The console should show `Left: $-49.75`.", "\"Left: $-49.75\" in lines"], ["The console should show `Over budget!`.", "\"Over budget!\" in lines"], ["The console should show `Used 110% of the budget`.", "\"Used 110% of the budget\" in lines"], ["The console should show `home: $300.00`.", "\"home: $300.00\" in lines"], ["The console should show `food: $89.75`.", "\"food: $89.75\" in lines"], ["The console should show `travel: $40.00`.", "\"travel: $40.00\" in lines"], ["The console should show `fun: $120.00`.", "\"fun: $120.00\" in lines"], ["The console should show `Biggest: Rent`.", "\"Biggest: Rent\" in lines"], ["Nothing else should print.", "lines == [\"1. Rent: $300.00\", \"2. Groceries: $85.50\", \"3. Coffee: $4.25\", \"4. Bus pass: $40.00\", \"5. Concert: $120.00\", \"Spent: $549.75\", \"Left: $-49.75\", \"Over budget!\", \"Used 110% of the budget\", \"home: $300.00\", \"food: $89.75\", \"travel: $40.00\", \"fun: $120.00\", \"Biggest: Rent\"]"]], "sol": "budget = 500\nexpenses = []\n\ndef add_expense(name, amount, category):\n    expenses.append({\"name\": name, \"amount\": amount, \"category\": category})\n\ndef total_spent():\n    total = 0\n    for e in expenses:\n        total += e[\"amount\"]\n    return total\n\ndef show_expenses():\n    for i, e in enumerate(expenses, start=1):\n        print(f\"{i}. {e['name']}: ${e['amount']:.2f}\")\n\ndef by_category():\n    totals = {}\n    for e in expenses:\n        cat = e[\"category\"]\n        if cat in totals:\n            totals[cat] += e[\"amount\"]\n        else:\n            totals[cat] = e[\"amount\"]\n    return totals\n\ndef biggest():\n    top = expenses[0]\n    for e in expenses:\n        if e[\"amount\"] > top[\"amount\"]:\n            top = e\n    return top\n\nadd_expense(\"Rent\", 300, \"home\")\nadd_expense(\"Groceries\", 85.5, \"food\")\nadd_expense(\"Coffee\", 4.25, \"food\")\nadd_expense(\"Bus pass\", 40, \"travel\")\nadd_expense(\"Concert\", 120, \"fun\")\n\nshow_expenses()\n\nspent = total_spent()\nprint(f\"Spent: ${spent:.2f}\")\nleft = budget - spent\nprint(f\"Left: ${left:.2f}\")\nif left < 0:\n    print(\"Over budget!\")\nelif left < 100:\n    print(\"Careful, less than $100 left.\")\nelse:\n    print(\"You're on track.\")\nused = spent / budget * 100\nprint(f\"Used {used:.0f}% of the budget\")\nfor cat, amount in by_category().items():\n    print(f\"{cat}: ${amount:.2f}\")\nprint(f\"Biggest: {biggest()['name']}\")"}
+]});
+WS.push({ id:"todo", cat:"projects", reps:1, title:"Build a To-Do App", blurb:"A command-driven to-do list: add, done, remove, show.", steps:[
+ {"t": "Make a task list", "x": "You're building a to-do app that runs on typed commands like `add Buy milk` or `done 2`. Start with the list that holds every task: `tasks = []`.", "tests": [["`tasks` should be an empty list.", "tasks == []"]], "sol": "tasks = []"},
+ {"t": "Add a task", "x": "Each task is a dictionary. Define `add_task(title)` that appends `{\"title\": title, \"done\": False}` to `tasks`.", "tests": [["You should define `add_task(title)`.", "has(r'^def\\s+add_task\\s*\\(\\s*title\\s*\\)\\s*:')"], ["Calling it should append a task that isn't done yet.", "(add_task(\"Test\"), tasks[-1])[1] == {\"title\": \"Test\", \"done\": False}"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})"},
+ {"t": "Add three tasks", "x": "At the bottom, call `add_task` with `\"Buy milk\"`, `\"Call Sam\"` and `\"Write report\"`.", "tests": [["`tasks` should hold the three titles in order.", "[t[\"title\"] for t in tasks] == [\"Buy milk\", \"Call Sam\", \"Write report\"]"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")"},
+ {"t": "Show the list", "x": "Under `add_task`, define `show_tasks()`. Loop `for i, task in enumerate(tasks, start=1):` and print `f\"{i}. {task['title']}\"`. Call `show_tasks()` at the bottom.", "tests": [["You should define `show_tasks()`.", "has(r'^def\\s+show_tasks\\s*\\(\\s*\\)\\s*:')"], ["The console should show `1. Buy milk`.", "\"1. Buy milk\" in lines"], ["The console should show `2. Call Sam`.", "\"2. Call Sam\" in lines"], ["The console should show `3. Write report`.", "\"3. Write report\" in lines"], ["Nothing else should print.", "lines == [\"1. Buy milk\", \"2. Call Sam\", \"3. Write report\"]"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        print(f\"{i}. {task['title']}\")\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")\nshow_tasks()"},
+ {"t": "Add checkboxes", "x": "Inside the loop, before the print, set `mark = \"x\"` if `task[\"done\"]` is True, `else` set `mark = \" \"`. Then print `f\"{i}. [{mark}] {task['title']}\"`.", "tests": [["You should check `if task[\"done\"]:`.", "has(r'^\\s+if\\s+task\\[\\s*.done.\\s*\\]\\s*:')"], ["The console should show `1. [ ] Buy milk`.", "\"1. [ ] Buy milk\" in lines"], ["The console should show `2. [ ] Call Sam`.", "\"2. [ ] Call Sam\" in lines"], ["The console should show `3. [ ] Write report`.", "\"3. [ ] Write report\" in lines"], ["Nothing else should print.", "lines == [\"1. [ ] Buy milk\", \"2. [ ] Call Sam\", \"3. [ ] Write report\"]"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        if task[\"done\"]:\n            mark = \"x\"\n        else:\n            mark = \" \"\n        print(f\"{i}. [{mark}] {task['title']}\")\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")\nshow_tasks()"},
+ {"t": "Tick a task off", "x": "People count from 1, but list indexes start at 0. Define `complete(number)` that sets `tasks[number - 1][\"done\"] = True`. Call `complete(2)` just before `show_tasks()`.", "tests": [["You should define `complete(number)`.", "has(r'^def\\s+complete\\s*\\(\\s*number\\s*\\)\\s*:')"], ["You should use `number - 1` as the index.", "has(r'tasks\\[\\s*number\\s*-\\s*1\\s*\\]')"], ["The console should show `1. [ ] Buy milk`.", "\"1. [ ] Buy milk\" in lines"], ["The console should show `2. [x] Call Sam`.", "\"2. [x] Call Sam\" in lines"], ["The console should show `3. [ ] Write report`.", "\"3. [ ] Write report\" in lines"], ["Nothing else should print.", "lines == [\"1. [ ] Buy milk\", \"2. [x] Call Sam\", \"3. [ ] Write report\"]"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        if task[\"done\"]:\n            mark = \"x\"\n        else:\n            mark = \" \"\n        print(f\"{i}. [{mark}] {task['title']}\")\n\ndef complete(number):\n    tasks[number - 1][\"done\"] = True\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")\ncomplete(2)\nshow_tasks()"},
+ {"t": "Handle bad numbers", "x": "`complete(9)` would crash with an IndexError. At the top of `complete`, add: if `number < 1 or number > len(tasks)`, print `f\"No task {number}\"` and `return`. Test it with `complete(9)` at the very bottom.", "tests": [["You should check `number < 1 or number > len(tasks)`.", "has(r'number\\s*<\\s*1\\s+or\\s+number\\s*>\\s*len\\(\\s*tasks\\s*\\)')"], ["`complete(0)` shouldn't crash.", "complete(0) is None"], ["The console should show `1. [ ] Buy milk`.", "\"1. [ ] Buy milk\" in lines"], ["The console should show `2. [x] Call Sam`.", "\"2. [x] Call Sam\" in lines"], ["The console should show `3. [ ] Write report`.", "\"3. [ ] Write report\" in lines"], ["The console should show `No task 9`.", "\"No task 9\" in lines"], ["Nothing else should print.", "lines == [\"1. [ ] Buy milk\", \"2. [x] Call Sam\", \"3. [ ] Write report\", \"No task 9\"]"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        if task[\"done\"]:\n            mark = \"x\"\n        else:\n            mark = \" \"\n        print(f\"{i}. [{mark}] {task['title']}\")\n\ndef complete(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    tasks[number - 1][\"done\"] = True\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")\ncomplete(2)\nshow_tasks()\ncomplete(9)"},
+ {"t": "Remove a task", "x": "Define `remove(number)` with the same check. Then `removed = tasks.pop(number - 1)` takes the task out, and print `f\"Removed: {removed['title']}\"`. At the bottom, call `remove(1)` and `show_tasks()` again.", "tests": [["You should define `remove(number)`.", "has(r'^def\\s+remove\\s*\\(\\s*number\\s*\\)\\s*:')"], ["You should use `tasks.pop(number - 1)`.", "has(r'tasks\\.pop\\(\\s*number\\s*-\\s*1\\s*\\)')"], ["The console should show `1. [ ] Buy milk`.", "\"1. [ ] Buy milk\" in lines"], ["The console should show `2. [x] Call Sam`.", "\"2. [x] Call Sam\" in lines"], ["The console should show `3. [ ] Write report`.", "\"3. [ ] Write report\" in lines"], ["The console should show `No task 9`.", "\"No task 9\" in lines"], ["The console should show `Removed: Buy milk`.", "\"Removed: Buy milk\" in lines"], ["The console should show `1. [x] Call Sam`.", "\"1. [x] Call Sam\" in lines"], ["The console should show `2. [ ] Write report`.", "\"2. [ ] Write report\" in lines"], ["Nothing else should print.", "lines == [\"1. [ ] Buy milk\", \"2. [x] Call Sam\", \"3. [ ] Write report\", \"No task 9\", \"Removed: Buy milk\", \"1. [x] Call Sam\", \"2. [ ] Write report\"]"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        if task[\"done\"]:\n            mark = \"x\"\n        else:\n            mark = \" \"\n        print(f\"{i}. [{mark}] {task['title']}\")\n\ndef complete(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    tasks[number - 1][\"done\"] = True\n\ndef remove(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    removed = tasks.pop(number - 1)\n    print(f\"Removed: {removed['title']}\")\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")\ncomplete(2)\nshow_tasks()\ncomplete(9)\nremove(1)\nshow_tasks()"},
+ {"t": "Count what's left", "x": "Define `remaining()` that counts the tasks where `not task[\"done\"]` and returns the count. At the bottom, print `f\"{remaining()} left\"`.", "tests": [["You should define `remaining()`.", "has(r'^def\\s+remaining\\s*\\(\\s*\\)\\s*:')"], ["`remaining()` should return `1`.", "remaining() == 1"], ["The last line should be `1 left`.", "lines[-1] == \"1 left\""]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        if task[\"done\"]:\n            mark = \"x\"\n        else:\n            mark = \" \"\n        print(f\"{i}. [{mark}] {task['title']}\")\n\ndef complete(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    tasks[number - 1][\"done\"] = True\n\ndef remove(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    removed = tasks.pop(number - 1)\n    print(f\"Removed: {removed['title']}\")\n\ndef remaining():\n    count = 0\n    for task in tasks:\n        if not task[\"done\"]:\n            count += 1\n    return count\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")\ncomplete(2)\nshow_tasks()\ncomplete(9)\nremove(1)\nshow_tasks()\nprint(f\"{remaining()} left\")"},
+ {"t": "Read a command", "x": "Now the app takes text commands. Define `run(command)`. Split it once: `parts = command.split(\" \", 1)`, so `\"add Buy milk\"` becomes `[\"add\", \"Buy milk\"]`. Set `action = parts[0]`. If `action == \"add\"`, call `add_task(parts[1])`. `elif action == \"show\"`, call `show_tasks()`.", "tests": [["You should define `run(command)`.", "has(r'^def\\s+run\\s*\\(\\s*command\\s*\\)\\s*:')"], ["You should split with `command.split(\" \", 1)`.", "has(r'command\\.split\\(\\s*. .\\s*,\\s*1\\s*\\)')"], ["`run(\"add Walk the dog\")` should add that task.", "(run(\"add Walk the dog\"), tasks[-1][\"title\"])[1] == \"Walk the dog\""]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        if task[\"done\"]:\n            mark = \"x\"\n        else:\n            mark = \" \"\n        print(f\"{i}. [{mark}] {task['title']}\")\n\ndef complete(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    tasks[number - 1][\"done\"] = True\n\ndef remove(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    removed = tasks.pop(number - 1)\n    print(f\"Removed: {removed['title']}\")\n\ndef remaining():\n    count = 0\n    for task in tasks:\n        if not task[\"done\"]:\n            count += 1\n    return count\n\ndef run(command):\n    parts = command.split(\" \", 1)\n    action = parts[0]\n    if action == \"add\":\n        add_task(parts[1])\n    elif action == \"show\":\n        show_tasks()\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")\ncomplete(2)\nshow_tasks()\ncomplete(9)\nremove(1)\nshow_tasks()\nprint(f\"{remaining()} left\")"},
+ {"t": "More commands", "x": "Add two more branches to `run`. `\"done\"` calls `complete(int(parts[1]))` and `\"remove\"` calls `remove(int(parts[1]))`. `int()` turns the text `\"2\"` into the number `2`.", "tests": [["You should handle `\"done\"` with `complete(int(parts[1]))`.", "has(r'complete\\(\\s*int\\(\\s*parts\\[\\s*1\\s*\\]\\s*\\)\\s*\\)')"], ["You should handle `\"remove\"` with `remove(int(parts[1]))`.", "has(r'remove\\(\\s*int\\(\\s*parts\\[\\s*1\\s*\\]\\s*\\)\\s*\\)')"], ["`run(\"done 1\")` should tick off task 1.", "(run(\"add Q\"), run(f\"done {len(tasks)}\"), tasks[-1][\"done\"])[2] is True"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        if task[\"done\"]:\n            mark = \"x\"\n        else:\n            mark = \" \"\n        print(f\"{i}. [{mark}] {task['title']}\")\n\ndef complete(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    tasks[number - 1][\"done\"] = True\n\ndef remove(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    removed = tasks.pop(number - 1)\n    print(f\"Removed: {removed['title']}\")\n\ndef remaining():\n    count = 0\n    for task in tasks:\n        if not task[\"done\"]:\n            count += 1\n    return count\n\ndef run(command):\n    parts = command.split(\" \", 1)\n    action = parts[0]\n    if action == \"add\":\n        add_task(parts[1])\n    elif action == \"show\":\n        show_tasks()\n    elif action == \"done\":\n        complete(int(parts[1]))\n    elif action == \"remove\":\n        remove(int(parts[1]))\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")\ncomplete(2)\nshow_tasks()\ncomplete(9)\nremove(1)\nshow_tasks()\nprint(f\"{remaining()} left\")"},
+ {"t": "Unknown commands", "x": "Finish `run` with `else:` that prints `f\"Unknown command: {action}\"`.", "tests": [["`run` should end with `else:`.", "has(r'^\\s+else\\s*:\\s*\\n\\s+print\\(\\s*f[\\\"\\']Unknown command: \\{action\\}')"], ["`run(\"dance\")` shouldn't crash.", "run(\"dance\") is None"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        if task[\"done\"]:\n            mark = \"x\"\n        else:\n            mark = \" \"\n        print(f\"{i}. [{mark}] {task['title']}\")\n\ndef complete(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    tasks[number - 1][\"done\"] = True\n\ndef remove(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    removed = tasks.pop(number - 1)\n    print(f\"Removed: {removed['title']}\")\n\ndef remaining():\n    count = 0\n    for task in tasks:\n        if not task[\"done\"]:\n            count += 1\n    return count\n\ndef run(command):\n    parts = command.split(\" \", 1)\n    action = parts[0]\n    if action == \"add\":\n        add_task(parts[1])\n    elif action == \"show\":\n        show_tasks()\n    elif action == \"done\":\n        complete(int(parts[1]))\n    elif action == \"remove\":\n        remove(int(parts[1]))\n    else:\n        print(f\"Unknown command: {action}\")\n\nadd_task(\"Buy milk\")\nadd_task(\"Call Sam\")\nadd_task(\"Write report\")\ncomplete(2)\nshow_tasks()\ncomplete(9)\nremove(1)\nshow_tasks()\nprint(f\"{remaining()} left\")"},
+ {"t": "Run it on commands", "x": "Replace every line below the functions with this. The list stands in for what a person would type:\n`commands = [\"add Buy milk\", \"add Call Sam\", \"add Write report\", \"done 2\", \"done 7\", \"remove 1\", \"show\", \"dance\"]`\nLoop `for command in commands:` and call `run(command)`. Finally print `f\"{remaining()} left\"`.", "tests": [["You should loop `for command in commands:`.", "has(r'^for\\s+command\\s+in\\s+commands\\s*:')"], ["Don't call `add_task` or `complete` directly anymore.", "not has(r'^(add_task|complete|remove|show_tasks)\\(')"], ["The console should show `No task 7`.", "\"No task 7\" in lines"], ["The console should show `Removed: Buy milk`.", "\"Removed: Buy milk\" in lines"], ["The console should show `1. [x] Call Sam`.", "\"1. [x] Call Sam\" in lines"], ["The console should show `2. [ ] Write report`.", "\"2. [ ] Write report\" in lines"], ["The console should show `Unknown command: dance`.", "\"Unknown command: dance\" in lines"], ["The console should show `1 left`.", "\"1 left\" in lines"], ["Nothing else should print.", "lines == [\"No task 7\", \"Removed: Buy milk\", \"1. [x] Call Sam\", \"2. [ ] Write report\", \"Unknown command: dance\", \"1 left\"]"]], "sol": "tasks = []\n\ndef add_task(title):\n    tasks.append({\"title\": title, \"done\": False})\n\ndef show_tasks():\n    for i, task in enumerate(tasks, start=1):\n        if task[\"done\"]:\n            mark = \"x\"\n        else:\n            mark = \" \"\n        print(f\"{i}. [{mark}] {task['title']}\")\n\ndef complete(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    tasks[number - 1][\"done\"] = True\n\ndef remove(number):\n    if number < 1 or number > len(tasks):\n        print(f\"No task {number}\")\n        return\n    removed = tasks.pop(number - 1)\n    print(f\"Removed: {removed['title']}\")\n\ndef remaining():\n    count = 0\n    for task in tasks:\n        if not task[\"done\"]:\n            count += 1\n    return count\n\ndef run(command):\n    parts = command.split(\" \", 1)\n    action = parts[0]\n    if action == \"add\":\n        add_task(parts[1])\n    elif action == \"show\":\n        show_tasks()\n    elif action == \"done\":\n        complete(int(parts[1]))\n    elif action == \"remove\":\n        remove(int(parts[1]))\n    else:\n        print(f\"Unknown command: {action}\")\n\ncommands = [\"add Buy milk\", \"add Call Sam\", \"add Write report\", \"done 2\", \"done 7\", \"remove 1\", \"show\", \"dance\"]\nfor command in commands:\n    run(command)\nprint(f\"{remaining()} left\")"}
+]});
+WS.push({ id:"adventure", cat:"projects", reps:1, title:"Build a Text Adventure", blurb:"Rooms, moves, items and a chest to open.", steps:[
+ {"t": "Make two rooms", "x": "You're building a text adventure: walk between rooms, pick things up, open a chest to win. Rooms live in a dictionary of dictionaries. Copy this in:\n`rooms = {` with `\"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}},` and `\"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}},` then `}`. Put each room on its own line.", "tests": [["`rooms` should have `\"hall\"` and `\"library\"`.", "list(rooms) == [\"hall\", \"library\"]"], ["The hall's exits should go north to the library and east to the kitchen.", "rooms[\"hall\"][\"exits\"] == {\"north\": \"library\", \"east\": \"kitchen\"}"], ["The texts should match exactly.", "rooms[\"hall\"][\"text\"] == \"You are in a dusty hall.\" and rooms[\"library\"][\"text\"] == \"Books line every wall.\""]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}},\n}"},
+ {"t": "Two more rooms", "x": "Add `\"kitchen\"` (text `\"Pots hang over a cold stove.\"`, exits `west` to `hall` and `down` to `cellar`) and `\"cellar\"` (text `\"A locked chest sits in the dark.\"`, exit `up` to `kitchen`).", "tests": [["`rooms` should have 4 rooms.", "list(rooms) == [\"hall\", \"library\", \"kitchen\", \"cellar\"]"], ["The kitchen should be right.", "rooms[\"kitchen\"] == {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}}"], ["The cellar should be right.", "rooms[\"cellar\"] == {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}}"]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}},\n}"},
+ {"t": "Describe a room", "x": "Below `rooms`, define `describe(room)`. Print `rooms[room][\"text\"]`, then print `\"Exits: \" + \", \".join(rooms[room][\"exits\"])`. `\", \".join(...)` glues the exit names together with commas. Then add `current = \"hall\"` and call `describe(current)`.", "tests": [["You should define `describe(room)`.", "has(r'^def\\s+describe\\s*\\(\\s*room\\s*\\)\\s*:')"], ["You should use `\", \".join(`.", "has(r'., .\\.join\\(')"], ["You should set `current = \"hall\"`.", "current == \"hall\""], ["The console should show `You are in a dusty hall.`.", "\"You are in a dusty hall.\" in lines"], ["The console should show `Exits: north, east`.", "\"Exits: north, east\" in lines"], ["Nothing else should print.", "lines == [\"You are in a dusty hall.\", \"Exits: north, east\"]"]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n\ncurrent = \"hall\"\ndescribe(current)"},
+ {"t": "Move between rooms", "x": "Define `move(room, direction)`. Get `exits = rooms[room][\"exits\"]`. If `direction in exits`, return `exits[direction]`. Otherwise print `\"You can't go that way.\"` and return `room`, so you stay put.", "tests": [["You should define `move(room, direction)`.", "has(r'^def\\s+move\\s*\\(\\s*room\\s*,\\s*direction\\s*\\)\\s*:')"], ["`move(\"hall\", \"north\")` should return `\"library\"`.", "move(\"hall\", \"north\") == \"library\""], ["`move(\"hall\", \"up\")` should return `\"hall\"`.", "move(\"hall\", \"up\") == \"hall\""]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n\ndef move(room, direction):\n    exits = rooms[room][\"exits\"]\n    if direction in exits:\n        return exits[direction]\n    print(\"You can't go that way.\")\n    return room\n\ncurrent = \"hall\"\ndescribe(current)"},
+ {"t": "The game loop", "x": "A list stands in for what the player types. At the bottom add `commands = [\"west\", \"north\", \"south\", \"east\"]`. Loop `for command in commands:`. Print `f\"> {command}\"`, then `new = move(current, command)`. If `new != current`, set `current = new` and `describe(current)`.", "tests": [["You should loop `for command in commands:`.", "has(r'^for\\s+command\\s+in\\s+commands\\s*:')"], ["You should only describe the room when `new != current`.", "has(r'^\\s+if\\s+new\\s*!=\\s*current\\s*:')"], ["The console should show `You are in a dusty hall.`.", "\"You are in a dusty hall.\" in lines"], ["The console should show `Exits: north, east`.", "\"Exits: north, east\" in lines"], ["The console should show `> west`.", "\"> west\" in lines"], ["The console should show `You can't go that way.`.", "\"You can't go that way.\" in lines"], ["The console should show `> north`.", "\"> north\" in lines"], ["The console should show `Books line every wall.`.", "\"Books line every wall.\" in lines"], ["The console should show `Exits: south`.", "\"Exits: south\" in lines"], ["The console should show `> south`.", "\"> south\" in lines"], ["The console should show `You are in a dusty hall.`.", "\"You are in a dusty hall.\" in lines"], ["The console should show `Exits: north, east`.", "\"Exits: north, east\" in lines"], ["The console should show `> east`.", "\"> east\" in lines"], ["The console should show `Pots hang over a cold stove.`.", "\"Pots hang over a cold stove.\" in lines"], ["The console should show `Exits: west, down`.", "\"Exits: west, down\" in lines"], ["Nothing else should print.", "lines == [\"You are in a dusty hall.\", \"Exits: north, east\", \"> west\", \"You can't go that way.\", \"> north\", \"Books line every wall.\", \"Exits: south\", \"> south\", \"You are in a dusty hall.\", \"Exits: north, east\", \"> east\", \"Pots hang over a cold stove.\", \"Exits: west, down\"]"]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n\ndef move(room, direction):\n    exits = rooms[room][\"exits\"]\n    if direction in exits:\n        return exits[direction]\n    print(\"You can't go that way.\")\n    return room\n\ncurrent = \"hall\"\ndescribe(current)\n\ncommands = [\"west\", \"north\", \"south\", \"east\"]\nfor command in commands:\n    print(f\"> {command}\")\n    new = move(current, command)\n    if new != current:\n        current = new\n        describe(current)"},
+ {"t": "Put items in rooms", "x": "Give every room an `\"item\"` key. The library has `\"key\"`, the kitchen has `\"lamp\"`, and the hall and cellar have `None`, which means nothing.", "tests": [["Each room should have an `\"item\"`.", "all(\"item\" in r for r in rooms.values())"], ["The library should have the key and the kitchen the lamp.", "rooms[\"library\"][\"item\"] == \"key\" and rooms[\"kitchen\"][\"item\"] == \"lamp\""], ["The hall and cellar should have `None`.", "rooms[\"hall\"][\"item\"] is None and rooms[\"cellar\"][\"item\"] is None"]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}, \"item\": None},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}, \"item\": \"key\"},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}, \"item\": \"lamp\"},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}, \"item\": None},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n\ndef move(room, direction):\n    exits = rooms[room][\"exits\"]\n    if direction in exits:\n        return exits[direction]\n    print(\"You can't go that way.\")\n    return room\n\ncurrent = \"hall\"\ndescribe(current)\n\ncommands = [\"west\", \"north\", \"south\", \"east\"]\nfor command in commands:\n    print(f\"> {command}\")\n    new = move(current, command)\n    if new != current:\n        current = new\n        describe(current)"},
+ {"t": "Show the item", "x": "At the end of `describe`, store `item = rooms[room][\"item\"]`. If `item` (None counts as False), print `f\"You see a {item}.\"`.", "tests": [["You should check `if item:` in `describe`.", "has(r'^\\s+if\\s+item\\s*:')"], ["The kitchen should show `You see a lamp.`", "\"You see a lamp.\" in lines and \"You see a key.\" in lines"]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}, \"item\": None},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}, \"item\": \"key\"},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}, \"item\": \"lamp\"},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}, \"item\": None},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n    item = rooms[room][\"item\"]\n    if item:\n        print(f\"You see a {item}.\")\n\ndef move(room, direction):\n    exits = rooms[room][\"exits\"]\n    if direction in exits:\n        return exits[direction]\n    print(\"You can't go that way.\")\n    return room\n\ncurrent = \"hall\"\ndescribe(current)\n\ncommands = [\"west\", \"north\", \"south\", \"east\"]\nfor command in commands:\n    print(f\"> {command}\")\n    new = move(current, command)\n    if new != current:\n        current = new\n        describe(current)"},
+ {"t": "Pick things up", "x": "Below `move`, add `inventory = []` and define `take(room)`. Get `item = rooms[room][\"item\"]`. If there is one, append it to `inventory`, set the room's item to `None`, and print `f\"You take the {item}.\"`. Otherwise print `\"Nothing here.\"`", "tests": [["You should create `inventory = []`.", "has(r'^inventory\\s*=\\s*\\[\\s*\\]')"], ["You should define `take(room)`.", "has(r'^def\\s+take\\s*\\(\\s*room\\s*\\)\\s*:')"], ["`take(\"kitchen\")` should move the lamp into `inventory`.", "(take(\"kitchen\"), inventory, rooms[\"kitchen\"][\"item\"])[1:] == ([\"lamp\"], None)"], ["`take(\"hall\")` shouldn't crash.", "take(\"hall\") is None"]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}, \"item\": None},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}, \"item\": \"key\"},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}, \"item\": \"lamp\"},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}, \"item\": None},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n    item = rooms[room][\"item\"]\n    if item:\n        print(f\"You see a {item}.\")\n\ndef move(room, direction):\n    exits = rooms[room][\"exits\"]\n    if direction in exits:\n        return exits[direction]\n    print(\"You can't go that way.\")\n    return room\n\ninventory = []\n\ndef take(room):\n    item = rooms[room][\"item\"]\n    if item:\n        inventory.append(item)\n        rooms[room][\"item\"] = None\n        print(f\"You take the {item}.\")\n    else:\n        print(\"Nothing here.\")\n\ncurrent = \"hall\"\ndescribe(current)\n\ncommands = [\"west\", \"north\", \"south\", \"east\"]\nfor command in commands:\n    print(f\"> {command}\")\n    new = move(current, command)\n    if new != current:\n        current = new\n        describe(current)"},
+ {"t": "A take command", "x": "Change the list to `[\"east\", \"take\", \"west\", \"north\", \"take\"]`. In the loop, after printing the command: `if command == \"take\":` call `take(current)`. Put the moving code under `else:`.", "tests": [["You should check `if command == \"take\":`.", "has(r'^\\s+if\\s+command\\s*==\\s*.take.\\s*:')"], ["You should have both items.", "inventory == [\"lamp\", \"key\"]"], ["The console should show `You take the lamp.` and `You take the key.`", "\"You take the lamp.\" in lines and \"You take the key.\" in lines"]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}, \"item\": None},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}, \"item\": \"key\"},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}, \"item\": \"lamp\"},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}, \"item\": None},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n    item = rooms[room][\"item\"]\n    if item:\n        print(f\"You see a {item}.\")\n\ndef move(room, direction):\n    exits = rooms[room][\"exits\"]\n    if direction in exits:\n        return exits[direction]\n    print(\"You can't go that way.\")\n    return room\n\ninventory = []\n\ndef take(room):\n    item = rooms[room][\"item\"]\n    if item:\n        inventory.append(item)\n        rooms[room][\"item\"] = None\n        print(f\"You take the {item}.\")\n    else:\n        print(\"Nothing here.\")\n\ncurrent = \"hall\"\ndescribe(current)\n\ncommands = [\"east\", \"take\", \"west\", \"north\", \"take\"]\nfor command in commands:\n    print(f\"> {command}\")\n    if command == \"take\":\n        take(current)\n    else:\n        new = move(current, command)\n        if new != current:\n            current = new\n            describe(current)"},
+ {"t": "Check your bag", "x": "Add `\"inv\"` to the end of the list. Add `elif command == \"inv\":` that prints `\"You carry: \" + \", \".join(inventory)`, or `\"You carry nothing.\"` if the list is empty.", "tests": [["You should check `elif command == \"inv\":`.", "has(r'^\\s+elif\\s+command\\s*==\\s*.inv.\\s*:')"], ["You should print `You carry nothing.` when it's empty.", "\"You carry nothing.\" in code"], ["The last line should be `You carry: lamp, key`.", "lines[-1] == \"You carry: lamp, key\""]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}, \"item\": None},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}, \"item\": \"key\"},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}, \"item\": \"lamp\"},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}, \"item\": None},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n    item = rooms[room][\"item\"]\n    if item:\n        print(f\"You see a {item}.\")\n\ndef move(room, direction):\n    exits = rooms[room][\"exits\"]\n    if direction in exits:\n        return exits[direction]\n    print(\"You can't go that way.\")\n    return room\n\ninventory = []\n\ndef take(room):\n    item = rooms[room][\"item\"]\n    if item:\n        inventory.append(item)\n        rooms[room][\"item\"] = None\n        print(f\"You take the {item}.\")\n    else:\n        print(\"Nothing here.\")\n\ncurrent = \"hall\"\ndescribe(current)\n\ncommands = [\"east\", \"take\", \"west\", \"north\", \"take\", \"inv\"]\nfor command in commands:\n    print(f\"> {command}\")\n    if command == \"take\":\n        take(current)\n    elif command == \"inv\":\n        if inventory:\n            print(\"You carry: \" + \", \".join(inventory))\n        else:\n            print(\"You carry nothing.\")\n    else:\n        new = move(current, command)\n        if new != current:\n            current = new\n            describe(current)"},
+ {"t": "A dark cellar", "x": "The cellar needs a light. Rewrite `move`: if `direction not in exits`, print the old message and return `room`. Then if `exits[direction] == \"cellar\"` and `\"lamp\" not in inventory`, print `\"It's too dark. You need a lamp.\"` and return `room`. Otherwise return `exits[direction]`. Set the commands to\n`[\"east\", \"down\", \"take\", \"west\", \"north\", \"take\", \"inv\", \"south\", \"east\", \"down\"]`.", "tests": [["You should check `\"lamp\" not in inventory`.", "has(r'.lamp.\\s+not\\s+in\\s+inventory')"], ["The first `down` should be too dark.", "lines.index(\"It's too dark. You need a lamp.\") == lines.index(\"> down\") + 1"], ["You should end up in the cellar.", "current == \"cellar\" and lines[-2:] == [\"A locked chest sits in the dark.\", \"Exits: up\"]"]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}, \"item\": None},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}, \"item\": \"key\"},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}, \"item\": \"lamp\"},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}, \"item\": None},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n    item = rooms[room][\"item\"]\n    if item:\n        print(f\"You see a {item}.\")\n\ndef move(room, direction):\n    exits = rooms[room][\"exits\"]\n    if direction not in exits:\n        print(\"You can't go that way.\")\n        return room\n    if exits[direction] == \"cellar\" and \"lamp\" not in inventory:\n        print(\"It's too dark. You need a lamp.\")\n        return room\n    return exits[direction]\n\ninventory = []\n\ndef take(room):\n    item = rooms[room][\"item\"]\n    if item:\n        inventory.append(item)\n        rooms[room][\"item\"] = None\n        print(f\"You take the {item}.\")\n    else:\n        print(\"Nothing here.\")\n\ncurrent = \"hall\"\ndescribe(current)\n\ncommands = [\"east\", \"down\", \"take\", \"west\", \"north\", \"take\", \"inv\", \"south\", \"east\", \"down\"]\nfor command in commands:\n    print(f\"> {command}\")\n    if command == \"take\":\n        take(current)\n    elif command == \"inv\":\n        if inventory:\n            print(\"You carry: \" + \", \".join(inventory))\n        else:\n            print(\"You carry nothing.\")\n    else:\n        new = move(current, command)\n        if new != current:\n            current = new\n            describe(current)"},
+ {"t": "Win the game", "x": "Add `elif command == \"open\":`. If `current == \"cellar\"` and `\"key\" in inventory`, print `\"The chest opens. You win!\"` and `break` out of the loop. Otherwise print `\"There's nothing to open.\"` Use this final list:\n`[\"west\", \"east\", \"down\", \"take\", \"west\", \"north\", \"take\", \"inv\", \"south\", \"east\", \"down\", \"open\"]`", "tests": [["You should check `elif command == \"open\":`.", "has(r'^\\s+elif\\s+command\\s*==\\s*.open.\\s*:')"], ["You should `break` when you win.", "has(r'^\\s+break\\s*$')"], ["The last line should be `The chest opens. You win!`", "lines[-1] == \"The chest opens. You win!\""], ["The game should start with `You can't go that way.` after `> west`.", "lines[2:4] == [\"> west\", \"You can't go that way.\"]"]], "sol": "rooms = {\n    \"hall\": {\"text\": \"You are in a dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}, \"item\": None},\n    \"library\": {\"text\": \"Books line every wall.\", \"exits\": {\"south\": \"hall\"}, \"item\": \"key\"},\n    \"kitchen\": {\"text\": \"Pots hang over a cold stove.\", \"exits\": {\"west\": \"hall\", \"down\": \"cellar\"}, \"item\": \"lamp\"},\n    \"cellar\": {\"text\": \"A locked chest sits in the dark.\", \"exits\": {\"up\": \"kitchen\"}, \"item\": None},\n}\n\ndef describe(room):\n    print(rooms[room][\"text\"])\n    print(\"Exits: \" + \", \".join(rooms[room][\"exits\"]))\n    item = rooms[room][\"item\"]\n    if item:\n        print(f\"You see a {item}.\")\n\ndef move(room, direction):\n    exits = rooms[room][\"exits\"]\n    if direction not in exits:\n        print(\"You can't go that way.\")\n        return room\n    if exits[direction] == \"cellar\" and \"lamp\" not in inventory:\n        print(\"It's too dark. You need a lamp.\")\n        return room\n    return exits[direction]\n\ninventory = []\n\ndef take(room):\n    item = rooms[room][\"item\"]\n    if item:\n        inventory.append(item)\n        rooms[room][\"item\"] = None\n        print(f\"You take the {item}.\")\n    else:\n        print(\"Nothing here.\")\n\ncurrent = \"hall\"\ndescribe(current)\n\ncommands = [\"west\", \"east\", \"down\", \"take\", \"west\", \"north\", \"take\", \"inv\", \"south\", \"east\", \"down\", \"open\"]\nfor command in commands:\n    print(f\"> {command}\")\n    if command == \"take\":\n        take(current)\n    elif command == \"inv\":\n        if inventory:\n            print(\"You carry: \" + \", \".join(inventory))\n        else:\n            print(\"You carry nothing.\")\n    elif command == \"open\":\n        if current == \"cellar\" and \"key\" in inventory:\n            print(\"The chest opens. You win!\")\n            break\n        print(\"There's nothing to open.\")\n    else:\n        new = move(current, command)\n        if new != current:\n            current = new\n            describe(current)"}
+]});
+WS.push({ id:"quiz", cat:"projects", reps:1, title:"Build a Quiz Game", blurb:"Questions, answer checking, scores and a winner.", steps:[
+ {"t": "Write two questions", "x": "You're building a quiz that asks questions, checks answers, keeps score and picks a winner. Each question is a dictionary with the question `\"q\"` and the answer `\"a\"`. Make `questions` a list holding\n`{\"q\": \"What is 7 * 8?\", \"a\": \"56\"}` and `{\"q\": \"What is the capital of France?\", \"a\": \"paris\"}`.", "tests": [["`questions` should be a list of 2 dictionaries.", "isinstance(questions, list) and len(questions) == 2 and all(isinstance(q, dict) for q in questions)"], ["They should match exactly.", "questions == [{\"q\": \"What is 7 * 8?\", \"a\": \"56\"}, {\"q\": \"What is the capital of France?\", \"a\": \"paris\"}]"]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n]"},
+ {"t": "Two more questions", "x": "Add `{\"q\": \"How many legs does a spider have?\", \"a\": \"8\"}` and `{\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"}` to the list.", "tests": [["`questions` should hold 4 questions.", "len(questions) == 4"], ["The new ones should match exactly.", "questions[2:] == [{\"q\": \"How many legs does a spider have?\", \"a\": \"8\"}, {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"}]"]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]"},
+ {"t": "Ask every question", "x": "Loop `for i, item in enumerate(questions, start=1):` and print `f\"Q{i}: {item['q']}\"`.", "tests": [["You should use `enumerate(questions, start=1)`.", "has(r'enumerate\\(\\s*questions\\s*,\\s*start\\s*=\\s*1\\s*\\)')"], ["The console should show `Q1: What is 7 * 8?`.", "\"Q1: What is 7 * 8?\" in lines"], ["The console should show `Q2: What is the capital of France?`.", "\"Q2: What is the capital of France?\" in lines"], ["The console should show `Q3: How many legs does a spider have?`.", "\"Q3: How many legs does a spider have?\" in lines"], ["The console should show `Q4: Blue and yellow make what color?`.", "\"Q4: Blue and yellow make what color?\" in lines"], ["Nothing else should print.", "lines == [\"Q1: What is 7 * 8?\", \"Q2: What is the capital of France?\", \"Q3: How many legs does a spider have?\", \"Q4: Blue and yellow make what color?\"]"]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\nfor i, item in enumerate(questions, start=1):\n    print(f\"Q{i}: {item['q']}\")"},
+ {"t": "The player's answers", "x": "`input()` isn't available here, so a list stands in for what the player types. Under `questions`, add `answers = [\"56\", \" Paris\", \"6\", \"GREEN\"]`. Copy it exactly, including the space before Paris.", "tests": [["`answers` should match exactly.", "answers == [\"56\", \" Paris\", \"6\", \"GREEN\"]"]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\nanswers = [\"56\", \" Paris\", \"6\", \"GREEN\"]\n\nfor i, item in enumerate(questions, start=1):\n    print(f\"Q{i}: {item['q']}\")"},
+ {"t": "Check an answer", "x": "Above the loop, define `is_correct(given, right)` that returns `given == right`.", "tests": [["You should define `is_correct(given, right)`.", "has(r'^def\\s+is_correct\\s*\\(\\s*given\\s*,\\s*right\\s*\\)\\s*:')"], ["`is_correct(\"56\", \"56\")` should be True and `is_correct(\"6\", \"8\")` False.", "is_correct(\"56\", \"56\") is True and is_correct(\"6\", \"8\") is False"]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\nanswers = [\"56\", \" Paris\", \"6\", \"GREEN\"]\n\ndef is_correct(given, right):\n    return given == right\n\nfor i, item in enumerate(questions, start=1):\n    print(f\"Q{i}: {item['q']}\")"},
+ {"t": "Mark each answer", "x": "Before the loop, set `score = 0`. Inside it, after the question, get `given = answers[i - 1]`. If `is_correct(given, item[\"a\"])`, print `\"Correct!\"` and add 1 to `score`. Otherwise print `f\"Wrong. The answer is {item['a']}.\"`", "tests": [["You should start with `score = 0`.", "has(r'^score\\s*=\\s*0')"], ["You should get `given = answers[i - 1]`.", "has(r'given\\s*=\\s*answers\\[\\s*i\\s*-\\s*1\\s*\\]')"], ["`score` should be `1`.", "score == 1"], ["Only Q1 should be marked correct.", "lines.count(\"Correct!\") == 1 and lines[1] == \"Correct!\""]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\nanswers = [\"56\", \" Paris\", \"6\", \"GREEN\"]\n\ndef is_correct(given, right):\n    return given == right\n\nscore = 0\nfor i, item in enumerate(questions, start=1):\n    print(f\"Q{i}: {item['q']}\")\n    given = answers[i - 1]\n    if is_correct(given, item[\"a\"]):\n        print(\"Correct!\")\n        score += 1\n    else:\n        print(f\"Wrong. The answer is {item['a']}.\")"},
+ {"t": "Be fair to the player", "x": "`\" Paris\"` and `\"GREEN\"` are right, but marked wrong. Change `is_correct` to return `given.strip().lower() == right`, which removes extra spaces and ignores capitals.", "tests": [["You should use `.strip().lower()`.", "has(r'given\\.strip\\(\\)\\.lower\\(\\)')"], ["`score` should now be `3`.", "score == 3"], ["The console should show `Q1: What is 7 * 8?`.", "\"Q1: What is 7 * 8?\" in lines"], ["The console should show `Correct!`.", "\"Correct!\" in lines"], ["The console should show `Q2: What is the capital of France?`.", "\"Q2: What is the capital of France?\" in lines"], ["The console should show `Correct!`.", "\"Correct!\" in lines"], ["The console should show `Q3: How many legs does a spider have?`.", "\"Q3: How many legs does a spider have?\" in lines"], ["The console should show `Wrong. The answer is 8.`.", "\"Wrong. The answer is 8.\" in lines"], ["The console should show `Q4: Blue and yellow make what color?`.", "\"Q4: Blue and yellow make what color?\" in lines"], ["The console should show `Correct!`.", "\"Correct!\" in lines"], ["Nothing else should print.", "lines == [\"Q1: What is 7 * 8?\", \"Correct!\", \"Q2: What is the capital of France?\", \"Correct!\", \"Q3: How many legs does a spider have?\", \"Wrong. The answer is 8.\", \"Q4: Blue and yellow make what color?\", \"Correct!\"]"]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\nanswers = [\"56\", \" Paris\", \"6\", \"GREEN\"]\n\ndef is_correct(given, right):\n    return given.strip().lower() == right\n\nscore = 0\nfor i, item in enumerate(questions, start=1):\n    print(f\"Q{i}: {item['q']}\")\n    given = answers[i - 1]\n    if is_correct(given, item[\"a\"]):\n        print(\"Correct!\")\n        score += 1\n    else:\n        print(f\"Wrong. The answer is {item['a']}.\")"},
+ {"t": "Show the score", "x": "After the loop, print `f\"Score: {score}/{len(questions)}\"`.", "tests": [["The last line should be `Score: 3/4`.", "lines[-1] == \"Score: 3/4\""]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\nanswers = [\"56\", \" Paris\", \"6\", \"GREEN\"]\n\ndef is_correct(given, right):\n    return given.strip().lower() == right\n\nscore = 0\nfor i, item in enumerate(questions, start=1):\n    print(f\"Q{i}: {item['q']}\")\n    given = answers[i - 1]\n    if is_correct(given, item[\"a\"]):\n        print(\"Correct!\")\n        score += 1\n    else:\n        print(f\"Wrong. The answer is {item['a']}.\")\nprint(f\"Score: {score}/{len(questions)}\")"},
+ {"t": "As a percent", "x": "Create `percent = score / len(questions) * 100` and print it with no decimals: `f\"{percent:.0f}%\"`.", "tests": [["You should assign `percent`.", "has(r'^percent\\s*=\\s*score\\s*/\\s*len\\(\\s*questions\\s*\\)\\s*\\*\\s*100')"], ["The last line should be `75%`.", "lines[-1] == \"75%\""]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\nanswers = [\"56\", \" Paris\", \"6\", \"GREEN\"]\n\ndef is_correct(given, right):\n    return given.strip().lower() == right\n\nscore = 0\nfor i, item in enumerate(questions, start=1):\n    print(f\"Q{i}: {item['q']}\")\n    given = answers[i - 1]\n    if is_correct(given, item[\"a\"]):\n        print(\"Correct!\")\n        score += 1\n    else:\n        print(f\"Wrong. The answer is {item['a']}.\")\nprint(f\"Score: {score}/{len(questions)}\")\npercent = score / len(questions) * 100\nprint(f\"{percent:.0f}%\")"},
+ {"t": "Rate the result", "x": "Under `is_correct`, define `rating(percent)`. Return `\"Amazing!\"` for 90 or more, `\"Good job!\"` for 70 or more, `\"Not bad.\"` for 50 or more, `else` `\"Keep practicing.\"`. Print `rating(percent)` at the bottom.", "tests": [["You should define `rating(percent)`.", "has(r'^def\\s+rating\\s*\\(\\s*percent\\s*\\)\\s*:')"], ["The ratings should be right.", "[rating(p) for p in (100, 90, 75, 50, 10)] == [\"Amazing!\", \"Amazing!\", \"Good job!\", \"Not bad.\", \"Keep practicing.\"]"], ["The last line should be `Good job!`", "lines[-1] == \"Good job!\""]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\nanswers = [\"56\", \" Paris\", \"6\", \"GREEN\"]\n\ndef is_correct(given, right):\n    return given.strip().lower() == right\n\ndef rating(percent):\n    if percent >= 90:\n        return \"Amazing!\"\n    elif percent >= 70:\n        return \"Good job!\"\n    elif percent >= 50:\n        return \"Not bad.\"\n    else:\n        return \"Keep practicing.\"\n\nscore = 0\nfor i, item in enumerate(questions, start=1):\n    print(f\"Q{i}: {item['q']}\")\n    given = answers[i - 1]\n    if is_correct(given, item[\"a\"]):\n        print(\"Correct!\")\n        score += 1\n    else:\n        print(f\"Wrong. The answer is {item['a']}.\")\nprint(f\"Score: {score}/{len(questions)}\")\npercent = score / len(questions) * 100\nprint(f\"{percent:.0f}%\")\nprint(rating(percent))"},
+ {"t": "Make it reusable", "x": "Move the quiz into a function so anyone can play. Define `run_quiz(answers)` and put `score = 0` and the whole loop inside it, indented one more level. End it with `return score`. At the bottom, replace the old loop with `score = run_quiz(answers)` and keep the prints below it.", "tests": [["You should define `run_quiz(answers)`.", "has(r'^def\\s+run_quiz\\s*\\(\\s*answers\\s*\\)\\s*:')"], ["`run_quiz` should `return score`.", "has(r'^\\s+return\\s+score\\s*$')"], ["You should call `score = run_quiz(answers)`.", "has(r'^score\\s*=\\s*run_quiz\\(\\s*answers\\s*\\)')"], ["`run_quiz([\"56\", \"paris\", \"8\", \"green\"])` should return `4`.", "run_quiz([\"56\", \"paris\", \"8\", \"green\"]) == 4"], ["The last 3 lines should be `Score: 3/4`, `75%` and `Good job!`", "lines[-3:] == [\"Score: 3/4\", \"75%\", \"Good job!\"]"]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\nanswers = [\"56\", \" Paris\", \"6\", \"GREEN\"]\n\ndef is_correct(given, right):\n    return given.strip().lower() == right\n\ndef rating(percent):\n    if percent >= 90:\n        return \"Amazing!\"\n    elif percent >= 70:\n        return \"Good job!\"\n    elif percent >= 50:\n        return \"Not bad.\"\n    else:\n        return \"Keep practicing.\"\n\ndef run_quiz(answers):\n    score = 0\n    for i, item in enumerate(questions, start=1):\n        print(f\"Q{i}: {item['q']}\")\n        given = answers[i - 1]\n        if is_correct(given, item[\"a\"]):\n            print(\"Correct!\")\n            score += 1\n        else:\n            print(f\"Wrong. The answer is {item['a']}.\")\n    return score\n\nscore = run_quiz(answers)\nprint(f\"Score: {score}/{len(questions)}\")\npercent = score / len(questions) * 100\nprint(f\"{percent:.0f}%\")\nprint(rating(percent))"},
+ {"t": "Two players", "x": "Replace everything below `run_quiz` (including `answers`) with a dictionary of players:\n`players = {\"Ana\": [\"56\", \" Paris\", \"6\", \"GREEN\"], \"Ben\": [\"54\", \"paris\", \"8\", \"green\"]}`\nMake `results = {}`. Loop `for name, given in players.items():`, print `f\"--- {name} ---\"`, store `results[name] = run_quiz(given)`, and print `f\"Score: {results[name]}/{len(questions)}\"`.", "tests": [["You should loop over `players.items()`.", "has(r'^for\\s+name\\s*,\\s*given\\s+in\\s+players\\.items\\(\\s*\\)\\s*:')"], ["`results` should be `{\"Ana\": 3, \"Ben\": 3}`.", "results == {\"Ana\": 3, \"Ben\": 3}"], ["The console should show `--- Ana ---` and `--- Ben ---`.", "\"--- Ana ---\" in lines and \"--- Ben ---\" in lines"]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\ndef is_correct(given, right):\n    return given.strip().lower() == right\n\ndef rating(percent):\n    if percent >= 90:\n        return \"Amazing!\"\n    elif percent >= 70:\n        return \"Good job!\"\n    elif percent >= 50:\n        return \"Not bad.\"\n    else:\n        return \"Keep practicing.\"\n\ndef run_quiz(answers):\n    score = 0\n    for i, item in enumerate(questions, start=1):\n        print(f\"Q{i}: {item['q']}\")\n        given = answers[i - 1]\n        if is_correct(given, item[\"a\"]):\n            print(\"Correct!\")\n            score += 1\n        else:\n            print(f\"Wrong. The answer is {item['a']}.\")\n    return score\n\nplayers = {\"Ana\": [\"56\", \" Paris\", \"6\", \"GREEN\"], \"Ben\": [\"54\", \"paris\", \"8\", \"green\"]}\nresults = {}\nfor name, given in players.items():\n    print(f\"--- {name} ---\")\n    results[name] = run_quiz(given)\n    print(f\"Score: {results[name]}/{len(questions)}\")"},
+ {"t": "Pick a winner", "x": "Ben's first answer is wrong, so it's a tie. Change Ben's `\"54\"` to `\"56\"`. Then find the winner with `winner = max(results, key=results.get)` and print `f\"Winner: {winner}\"`.", "tests": [["You should use `max(results, key=results.get)`.", "has(r'max\\(\\s*results\\s*,\\s*key\\s*=\\s*results\\.get\\s*\\)')"], ["`results` should be `{\"Ana\": 3, \"Ben\": 4}`.", "results == {\"Ana\": 3, \"Ben\": 4}"], ["The last line should be `Winner: Ben`.", "lines[-1] == \"Winner: Ben\""]], "sol": "questions = [\n    {\"q\": \"What is 7 * 8?\", \"a\": \"56\"},\n    {\"q\": \"What is the capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"How many legs does a spider have?\", \"a\": \"8\"},\n    {\"q\": \"Blue and yellow make what color?\", \"a\": \"green\"},\n]\n\ndef is_correct(given, right):\n    return given.strip().lower() == right\n\ndef rating(percent):\n    if percent >= 90:\n        return \"Amazing!\"\n    elif percent >= 70:\n        return \"Good job!\"\n    elif percent >= 50:\n        return \"Not bad.\"\n    else:\n        return \"Keep practicing.\"\n\ndef run_quiz(answers):\n    score = 0\n    for i, item in enumerate(questions, start=1):\n        print(f\"Q{i}: {item['q']}\")\n        given = answers[i - 1]\n        if is_correct(given, item[\"a\"]):\n            print(\"Correct!\")\n            score += 1\n        else:\n            print(f\"Wrong. The answer is {item['a']}.\")\n    return score\n\nplayers = {\"Ana\": [\"56\", \" Paris\", \"6\", \"GREEN\"], \"Ben\": [\"56\", \"paris\", \"8\", \"green\"]}\nresults = {}\nfor name, given in players.items():\n    print(f\"--- {name} ---\")\n    results[name] = run_quiz(given)\n    print(f\"Score: {results[name]}/{len(questions)}\")\nwinner = max(results, key=results.get)\nprint(f\"Winner: {winner}\")"}
+]});
+
+const VAR = {
+  greeting: [{"Ada":"Sam","30":"25","31":"26","Hello":"Hi"},{"Ada":"Maya","30":"42","31":"43","Hello":"Welcome"}],
+  tips: [{"48.50":"40.00","3":"2","20%":"25%","0.2":"0.25","9.7":"10.0","58.2":"50.0","19.4":"25.0","`3` and then `1`":"`5` and then `0`"},
+         {"48.50":"64.00","3":"4","20%":"15%","0.2":"0.15","9.7":"9.6","58.2":"73.6","19.4":"18.4","`3` and then `1`":"`2` and then `2`"}],
+  username: [{"Ada_Lovelace":"Alan_Turing","ada_lovelace":"alan_turing","ada lovelace":"alan turing","Ada Lovelace":"Alan Turing","12":"11","`a` and then `e`":"`a` and then `g`","[\"a\", \"e\"]":"[\"a\", \"g\"]","\"ada\"":"\"ala\"","`ada`":"`ala`"},
+             {"Ada_Lovelace":"Grace_Hopper","ada_lovelace":"grace_hopper","ada lovelace":"grace hopper","Ada Lovelace":"Grace Hopper","`a` and then `e`":"`g` and then `r`","[\"a\", \"e\"]":"[\"g\", \"r\"]","\"ada\"":"\"gra\"","`ada`":"`gra`"}],
+  shopping: [{"apples":"eggs","bread":"rice","milk":"tea","1.5":"2.0","2.25":"1.25","3.0":"4.5","6.75":"7.75"},
+             {"apples":"bananas","bread":"cheese","milk":"juice","1.5":"0.75","2.25":"4.0","3.0":"2.5","6.75":"7.25"}],
+  movies: [{"Brave":"Bolt","Coco":"Frozen","Soul":"Moana","Up":"Zootopia","Cars":"Luca"},
+           {"Brave":"Avatar","Coco":"Jaws","Soul":"Rocky","Up":"Titanic","Cars":"Heat"}],
+  countdown: [{"Liftoff!":"Blast off!","Tick":"Beep","over 50: 8":"over 30: 6","50":"30","1 to 10":"1 to 20","11":"21","55":"210"},
+              {"Liftoff!":"Go!","Tick":"Tock","over 50: 8":"over 80: 9","50":"80","1 to 10":"1 to 100","11":"101","55":"5050"}],
+  grades: [{"92":"95","78":"71","85":"88","64":"59"},{"92":"91","78":"77","85":"83","64":"52"}],
+  words: [{"cat":"dog","hat":"log","bat":"fog"},{"cat":"sun","hat":"fun","bat":"run"}]
+};
+const reEsc = k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const subst = (s, m) => {
+  if (s == null || !m) return s;
+  const keys = Object.keys(m).sort((a, b) => b.length - a.length);
+  const re = new RegExp(keys.map(k => (/^\w/.test(k) ? "(?<![\\w.])" : "") + reEsc(k) + (/\w$/.test(k) ? "(?![\\w]|\\.\\d)" : "")).join("|"), "g");
+  return s.replace(re, k => m[k]);
+};
+const pickVar = (w, i, rep) => { const vs = w.steps[i].vs || VAR[w.id]; if (!vs) return null; const k = rep % (vs.length + 1); return k ? vs[k - 1] : null; };
+/* Everything one rep of one step needs, with that rep's names and numbers swapped in. */
+const view = (w, i, rep) => {
+  const s = w.steps[i], m = pickVar(w, i, rep), f = v => subst(v, m);
+  const predict = s.code != null;
+  return { t: s.t, predict, varied: !!m,
+    x: predict ? "Read the code on the right. What will it print? Type the exact output below, one line for each line it prints." : f(s.x),
+    tests: (s.tests || []).map(t => [f(t[0]), f(t[1])]), sol: f(s.sol), code: f(s.code), why: f(s.why),
+    start: predict ? f(s.code) : s.start != null ? f(s.start) : i ? f(w.steps[i - 1].sol) : "" };
+};
+
+const HARNESS = `
+import sys, io, re, time
+class _Timeout(Exception): pass
+def _no_input(*a):
+    raise RuntimeError("input() isn't available here. Assign a value directly instead.")
+def _check(src, tests):
+    buf = io.StringIO()
+    g = {"__name__": "__main__", "input": _no_input}
+    old = sys.stdout
+    sys.stdout = buf
+    err = None
+    deadline = time.time() + 4
+    def tracer(frame, event, arg):
+        if time.time() > deadline:
+            raise _Timeout()
+        return tracer
+    try:
+        obj = compile(src, "main.py", "exec")
+        sys.settrace(tracer)
+        exec(obj, g)
+    except SyntaxError as e:
+        err = f"SyntaxError on line {e.lineno}: {e.msg}"
+    except _Timeout:
+        err = "Your code ran for over 4 seconds and was stopped. Is there a loop that never ends?"
+    except BaseException as e:
+        ln = None
+        tb = e.__traceback__
+        while tb:
+            if tb.tb_frame.f_code.co_filename == "main.py":
+                ln = tb.tb_lineno
+            tb = tb.tb_next
+        err = type(e).__name__ + (f" on line {ln}" if ln else "") + f": {e}"
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    out = buf.getvalue()[:20000]
+    code = "\\n".join(re.sub(r"#.*", "", l) for l in src.splitlines())
+    results = []
+    if err is None:
+        env = dict(g)
+        env.update(_src=src, _out=out, re=re, code=code,
+                   lines=[l.strip() for l in out.splitlines()],
+                   has=lambda p: re.search(p, code, re.M) is not None)
+        for t in tests:
+            try:
+                results.append(bool(eval(t, env)))
+            except Exception:
+                results.append(False)
+    return {"out": out, "err": err, "results": results}
+`;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, (_, c) => "<code>" + c.replace(/ {2,}/g, m => "&nbsp;".repeat(m.length)) + "</code>");
+
+let S;
+try { S = JSON.parse(localStorage.getItem("pyreps") || "null"); } catch (e) {}
+if (!S) S = { reps: 3, ws: {} };
+const save = () => { try { localStorage.setItem("pyreps", JSON.stringify(S)); } catch (e) {} };
+const wsState = id => S.ws[id] ||= { step: 0, rep: 0, done: 0, totals: {}, seen: 0, draft: null, scratch: 0, mode: "steps" };
+
+let cur = null; // workshop object
+let py = null, busy = false;
+
+/* ---------- Python ---------- */
+const pyReady = new Promise((res, rej) => {
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+  s.onload = async () => {
+    try {
+      py = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+      py.runPython(HARNESS);
+      res();
+    } catch (e) { rej(e); }
+  };
+  s.onerror = () => rej(new Error("Could not download Python."));
+  document.body.appendChild(s);
+});
+pyReady.then(() => { $("pyStatus").textContent = "Python is ready"; $("pyStatus").className = "status ok"; $("runStatus").textContent = "Python ready"; })
+       .catch(e => { $("pyStatus").textContent = "Python failed to load. Check your internet."; $("pyStatus").className = "status no"; $("runStatus").textContent = "Python failed to load"; });
+$("runStatus").textContent = "Loading Python…";
+
+async function pyRun(src, tests) {
+  await pyReady;
+  py.globals.set("_SRC", src);
+  py.globals.set("_TESTS", py.toPy(tests));
+  const r = py.runPython("_check(_SRC, _TESTS)");
+  const o = r.toJs({ dict_converter: Object.fromEntries });
+  r.destroy();
+  return o;
+}
+
+/* ---------- Home ---------- */
+const pips = (n, of) => Array.from({ length: of }, (_, i) => `<span class="pip${i < n ? " on" : ""}"></span>`).join("");
+const stepPips = (at, n) => `<div class="pips" aria-label="On step ${at + 1} of ${n}">${Array.from({ length: n }, (_, i) => `<span class="pip${i < at ? " on" : i === at ? " here" : ""}"></span>`).join("")}</div>`;
+/* ---------- Learn notes ---------- */
+const DOCS = "https://docs.python.org/3/tutorial/";
+const NOTES = {
+  v: { t: "Variables and print", url: DOCS + "introduction.html",
+    p: ["A variable is a name that stores a value. `=` puts the value on the right into the name on the left.",
+        "Text goes in quotes. Numbers don't. You can change a variable later by assigning it again.",
+        "`print()` shows values in the console. Separate several values with commas and Python puts a space between them. `type()` tells you what kind of value something is."],
+    ex: `name = "Ada"
+age = 30
+print(name, age)
+age = age + 1
+print(age)
+print(type(name), type(age))`,
+    m: ["Using a name before you assign it gives a `NameError`.", "Names are case-sensitive: `Age` and `age` are different.", "`print(name)` prints the value. `print(\"name\")` prints the word name."] },
+  n: { t: "Numbers and math", url: DOCS + "introduction.html#numbers",
+    p: ["Whole numbers are `int`. Numbers with a decimal point are `float`.",
+        "Math uses `+  -  *  /`. `/` always gives a float. `//` divides and drops the remainder, `%` gives only the remainder, and `**` is a power.",
+        "`round(x, 2)` rounds to 2 decimal places. `int(\"5\")` turns text into a number, and `str(5)` turns a number into text."],
+    ex: `bill = 48.50
+people = 3
+print(bill / people)
+print(round(bill / people, 2))
+print(10 // 3, 10 % 3)
+print(2 ** 5)`,
+    m: ["`\"5\" + 3` is a `TypeError`: text and numbers don't mix without `int()` or `str()`.", "Floats can be slightly off, like `0.1 + 0.2` giving `0.30000000000000004`. Use `round()` to show them.", "`x = x + 1` can be written `x += 1`."] },
+  s: { t: "Strings", url: DOCS + "introduction.html#text",
+    p: ["A string is text in quotes. `+` joins strings, and `len()` counts the characters.",
+        "An f-string drops values into text: `f\"Hi {name}\"`.",
+        "Each character has an index starting at `0`, and `-1` is the last. A slice like `s[0:3]` takes characters 0, 1 and 2.",
+        "Methods like `.upper()`, `.lower()`, `.strip()`, `.replace(a, b)`, `.split()` and `.title()` give back a new string. The original doesn't change."],
+    ex: `name = "  ada lovelace "
+clean = name.strip().title()
+print(clean)
+print(len(clean), clean[0], clean[-1])
+print(clean[0:3])
+print(f"Hello, {clean}!")
+print("ada" in name)`,
+    m: ["Forgetting the `f` prints the curly braces as plain text.", "`name.upper()` on its own line changes nothing. Save it: `name = name.upper()`.", "An index past the end gives an `IndexError`."] },
+  l: { t: "Lists", url: DOCS + "datastructures.html#more-on-lists",
+    p: ["A list holds values in order: `items = [\"a\", \"b\"]`. `[]` is an empty list.",
+        "`items[0]` is the first item and `items[-1]` is the last. `len(items)` counts them.",
+        "`.append(x)` adds to the end, `.insert(i, x)` adds at a position, `.remove(x)` deletes a value and `.sort()` puts them in order.",
+        "`x in items` checks whether a value is in the list. Slices work like strings: `items[:2]`."],
+    ex: `movies = ["Up", "Coco"]
+movies.append("Soul")
+movies.insert(0, "Brave")
+movies.remove("Coco")
+movies.sort()
+print(movies, len(movies))
+print(movies[0], movies[-1])
+print("Up" in movies)`,
+    m: ["The last index is `len(items) - 1`, not `len(items)`.", "`.sort()` changes the list and gives back `None`, so `x = items.sort()` makes `x` None.", "`b = a` doesn't copy a list. Both names share it. Use `a[:]` for a copy."] },
+  i: { t: "if, elif and else", url: DOCS + "controlflow.html#if-statements",
+    p: ["`if` runs its indented block only when the condition is `True`.",
+        "`elif` checks another condition when the ones above were False, and `else` catches everything left. Only the first match runs.",
+        "Compare with `==  !=  <  >  <=  >=`, and combine with `and`, `or` and `not`.",
+        "The line before a block ends with `:`, and the block is indented 4 spaces."],
+    ex: `score = 85
+if score >= 90:
+    print("A")
+elif score >= 80:
+    print("B")
+else:
+    print("C or lower")
+print(score > 50 and score < 100)`,
+    m: ["`=` stores a value and `==` compares. `if x = 5:` is a `SyntaxError`.", "Forgetting the `:` at the end of the `if` line.", "Order matters: put the strictest check first."] },
+  f: { t: "for loops and range", url: DOCS + "controlflow.html#for-statements",
+    p: ["`for item in items:` runs the indented block once for each value, with `item` set to that value.",
+        "`range(5)` gives 0 to 4, `range(1, 6)` gives 1 to 5 and `range(10, 0, -2)` counts down by 2.",
+        "To add things up, set `total = 0` before the loop and use `total += x` inside it.",
+        "`enumerate(items, start=1)` gives you a count along with each item."],
+    ex: `total = 0
+for n in range(1, 6):
+    total += n
+    print(n, total)
+
+for i, fruit in enumerate(["apple", "pear"], start=1):
+    print(f"{i}. {fruit}")`,
+    m: ["`range(5)` stops before 5.", "Setting `total = 0` inside the loop resets it every time.", "Code that should run once after the loop must not be indented."] },
+  w: { t: "while, break and continue", url: DOCS + "controlflow.html#break-and-continue-statements",
+    p: ["`while condition:` repeats as long as the condition is `True`. Something inside has to change, or it runs forever.",
+        "`break` leaves the loop right away. `continue` skips the rest of this pass and starts the next one.",
+        "`break` and `continue` work in `for` loops too."],
+    ex: `count = 3
+while count > 0:
+    print(count)
+    count -= 1
+print("Go!")
+
+for n in range(1, 10):
+    if n % 2 == 0:
+        continue
+    if n > 7:
+        break
+    print(n)`,
+    m: ["Forgetting to change the variable makes an endless loop. This site stops it after 4 seconds.", "`x =- 1` sets `x` to -1. You want `x -= 1`.", "`<` versus `<=` decides whether the last number runs."] },
+  F: { t: "Functions", url: DOCS + "controlflow.html#defining-functions",
+    p: ["`def name(param):` makes a reusable block of code. Run it by calling `name(value)`.",
+        "`return` sends a value back to where the function was called. Without `return`, a function gives back `None`.",
+        "`print` inside a function only shows text. `return` hands back a value you can store and use."],
+    ex: `def get_grade(score):
+    if score >= 90:
+        return "A"
+    return "B or lower"
+
+def average(nums):
+    return sum(nums) / len(nums)
+
+print(get_grade(95))
+print(get_grade(average([80, 85])))`,
+    m: ["Defining a function doesn't run it. You have to call it.", "Forgetting `return` gives you `None`.", "Code after `return` in the same block never runs."] },
+  d: { t: "Dictionaries", url: DOCS + "datastructures.html#dictionaries",
+    p: ["A dictionary stores `key: value` pairs: `ages = {\"ann\": 31}`. `{}` is an empty one.",
+        "Look up a value with `ages[\"ann\"]`. Add or change one with `ages[\"bo\"] = 18`.",
+        "`key in ages` checks the keys, `len()` counts them, and `.items()` gives each key and value for a loop.",
+        "`max(d, key=d.get)` finds the key with the biggest value."],
+    ex: `counts = {}
+for word in "the cat and the hat".split():
+    if word in counts:
+        counts[word] += 1
+    else:
+        counts[word] = 1
+print(counts)
+for word, n in counts.items():
+    print(word, n)
+print(max(counts, key=counts.get))`,
+    m: ["Looking up a key that isn't there gives a `KeyError`.", "Keys must match exactly: `\"Ann\"` and `\"ann\"` are different.", "Loop with `.items()`, with the parentheses, to get keys and values together."] },
+  e: { t: "Reading errors", url: DOCS + "errors.html",
+    p: ["An error message names the line and what went wrong. Read the last part first.",
+        "`SyntaxError`: Python can't read the code, often a missing `:`, quote or parenthesis. `IndentationError`: a block isn't indented right.",
+        "`NameError`: a name isn't defined, usually a typo or missing quotes. `TypeError`: the wrong kinds of values together, like text plus a number.",
+        "`IndexError` and `KeyError`: a list index or dictionary key that doesn't exist.",
+        "No error but the wrong output is a logic bug. Trace the code line by line, or add `print()` to see the values."],
+    ex: `age = 30
+print("Age: " + str(age))
+nums = [1, 2, 3]
+print(nums[2])
+# Try breaking it: remove str(), or change nums[2] to nums[3]`,
+    m: ["The line shown is where Python noticed the problem. Sometimes the real mistake is the line above.", "Fix one error at a time and run again.", "Read the whole message. The error type tells you what kind of problem to look for."] }
+};
+/* Which note each step links to, one letter per step (the last letter covers any extra steps). */
+const TOPIC = { greeting: "vvvssnss", tips: "n", username: "ssssssssii", shopping: "lllflfsi", movies: "lllllillf",
+  countdown: "vwwfffww", grades: "FiiiilfF", words: "ssddddd", predict: "vsnsfilwFdwv", predict2: "sFslwdfF", predict3: "lwFsFw", bugs: "e", bugs2: "e", bugs3: "e",
+  budget: "vFlFnnifFdFFl", todo: "lFlfiFiFFsiil", adventure: "ddFFfdiFiiiw", quiz: "llflFisnnFFdd" };
+const noteFor = (id, i) => { const s = TOPIC[id] || "e"; return s[Math.min(i, s.length - 1)]; };
+function openNote(k) {
+  const n = NOTES[k];
+  $("noteBody").innerHTML = `<button class="x" data-close aria-label="Close">×</button>
+    <h2>${esc(n.t)}</h2>
+    ${n.p.map(t => `<p>${md(t)}</p>`).join("")}
+    <div class="nex"><div class="nexbar"><span>Try it: change anything, then Run</span><button class="pri" id="noteRun">Run</button></div>
+      <textarea id="noteCode" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${n.ex.split("\n").length}"></textarea>
+      <pre id="noteOut" class="nout"><span class="m">Output will show here.</span></pre></div>
+    <h3>Common mistakes</h3><ul>${n.m.map(t => `<li>${md(t)}</li>`).join("")}</ul>
+    <a href="${n.url}" target="_blank" rel="noopener">More in the Python docs →</a>`;
+  $("noteCode").value = n.ex;
+  $("note").hidden = false;
+  $("noteRun").focus();
+}
+const closeNote = () => { $("note").hidden = true; };
+$("note").addEventListener("click", async e => {
+  if (e.target === $("note") || e.target.closest("[data-close]")) return closeNote();
+  if (e.target.id === "noteRun") {
+    $("noteOut").innerHTML = `<span class="m">Running…</span>`;
+    const r = await pyRun($("noteCode").value, []);
+    let h = r.out ? esc(r.out) : ""; if (r.err) h += `<span class="e">${esc(r.err)}</span>`;
+    $("noteOut").innerHTML = h || `<span class="m">(no output)</span>`;
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("note").hidden) closeNote(); });
+$("learnBtn").onclick = () => openNote(noteFor(cur.id, st().step));
+
+const LOOK = {
+  greeting: { g: 'f"{ }"', c: ["variables", "strings", "f-strings", "print"] },
+  tips: { g: "/ %", c: ["int", "float", "+ - * /", "round", "// %", "str()", "type()"] },
+  username: { g: "s[0:3]", c: ["strip", "lower", "index", "slice", "in", "True / False", "and"] },
+  shopping: { g: "[ ]", c: ["lists", "for loops", "totals", "if / else"] },
+  movies: { g: ".sort()", c: ["insert", "remove", "in", "sort", "slices", "enumerate"] },
+  countdown: { g: "while", c: ["while", "range()", "adding up", "break", "continue"] },
+  grades: { g: "def", c: ["functions", "return", "if / elif / else"] },
+  words: { g: "{ : }", c: ["split", "dictionaries", ".items()", "max"] },
+  bugs: { g: "✗", c: ["1 bug each", "reading errors", "NameError", "TypeError"] },
+  predict: { g: "→ ?", c: ["variables", "strings", "lists", "if", "loops"] },
+  bugs2: { g: "✗ ✗", c: ["2 bugs per program", "errors + wrong answers"] },
+  predict2: { g: "→ ??", c: ["nested loops", "functions", "building strings"] },
+  bugs3: { g: "✗ ✗ ✗", c: ["25-line projects", "3 bugs each", "logic bugs"] },
+  predict3: { g: "→ ???", c: ["shared lists", "break + continue", "digits"] },
+  budget: { g: "", c: ["dictionaries", "functions", "loops", ":.2f"] },
+  todo: { g: "", c: ["lists of dicts", "functions", "split", "commands"] },
+  adventure: { g: "", c: ["nested dicts", "functions", "game loop", "join"] },
+  quiz: { g: "", c: ["lists of dicts", "functions", "strip + lower", "scores"] }
+};
+const CATS = [
+  { id: "build", name: "Basics", g: "def", ic: "def", short: "Guided workshops",
+    sub: "Learn something new in small guided steps, building a little program as you go." },
+  { id: "projects", name: "Guided Projects", g: "", ic: "", short: "Real programs",
+    sub: "Build a complete program step by step." },
+  { id: "bugs", name: "Fix the Bugs", g: "✗ → ✓", ic: "✗", short: "Easy · Medium · Hard",
+    sub: "Broken code and real error messages. Find what's wrong and fix it." },
+  { id: "predict", name: "Predict the Output", g: "→ ?", ic: "?", short: "Easy · Medium · Hard",
+    sub: "Read code and work out exactly what it prints before Python runs it." }
+];
+const catOf = id => WS.find(w => w.id === id)?.cat || "build";
+const inCat = c => WS.filter(w => catOf(w.id) === c);
+let page = "menu"; // "menu" or a category id
+
+function showMenu() {
+  page = "menu"; $("catv").hidden = true; $("home").hidden = false;
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  renderHome(); window.scrollTo(0, 0);
+}
+function showCat(c) {
+  page = c; S.cat = c; save(); $("home").hidden = true; $("catv").hidden = false;
+  if (location.hash !== "#c-" + c) history.replaceState(null, "", "#c-" + c);
+  renderHome(); window.scrollTo(0, 0);
+}
+function catStats(c) {
+  const ws = inCat(c), started = ws.filter(w => { const s = wsState(w.id); return s.step > 0 || s.rep > 0 || s.done; }).length;
+  const done = ws.filter(w => wsState(w.id).done).length;
+  return { n: ws.length, started, done };
+}
+function renderHome() {
+  $("repsSel").value = String(S.reps);
+  if (page === "menu") return renderMenu();
+  const c = CATS.find(x => x.id === page);
+  $("sideNav").innerHTML = CATS.map(x => `<button data-nav="${x.id}"${x.id === page ? ` aria-current="page"` : ""}>${x.name}</button>`).join("");
+  $("catTitle").textContent = c.name;
+  const LV = ["Easy", "Medium", "Hard"];
+  const shown = inCat(page).sort((a, b) => a.level && b.level ? LV.indexOf(a.level) - LV.indexOf(b.level) : 0);
+  $("cards").classList.toggle("levels", page !== "build");
+  $("cards").innerHTML = shown.map((w, n) => {
+    const st = wsState(w.id), lk = LOOK[w.id];
+    const started = st.step > 0 || st.rep > 0;
+    return `<article class="wtile${w.level ? " " + w.level.toLowerCase() : ""}" title="${esc(lk.c.join(" · "))}">
+      <h3>${esc(w.level || w.title.replace(/^Build an? /, ""))}</h3>
+      <span class="cnt">${w.steps.length} steps</span>
+      ${stepPips(st.step, w.steps.length)}${st.done ? `<span class="done">✓ ${st.done}×</span>` : ""}
+      <div class="row">
+        <button class="pri" data-go="${w.id}">${started ? "Continue" : "Start"}</button>
+        <button class="re" data-restart="${w.id}" title="Start over" aria-label="Start over">↺</button>
+      </div></article>`;
+  }).join("");
+}
+const ICON = {
+  build: '<svg viewBox="0 0 48 48"><rect x="6" y="26" width="16" height="16" rx="3"/><rect x="26" y="26" width="16" height="16" rx="3"/><rect x="16" y="6" width="16" height="16" rx="3"/></svg>',
+  bugs: '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="29" rx="10" ry="12"/><circle cx="24" cy="13" r="5"/><path d="M24 18v23M14 23l-7-4M14 30H6M15 37l-7 4M34 23l7-4M34 30h8M33 37l7 4M21 9l-3-4M27 9l3-4"/></svg>',
+  predict: '<svg viewBox="0 0 48 48"><path d="M4 24s7-13 20-13 20 13 20 13-7 13-20 13S4 24 4 24z"/><circle cx="24" cy="24" r="6"/></svg>',
+  projects: '<svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="32" rx="4"/><path d="M5 16h38M13 25l5 4-5 4M22 33h9"/></svg>'
+};
+function renderMenu() {
+  const last = WS.find(w => w.id === S.last);
+  const ls = last && wsState(last.id);
+  $("resume").innerHTML = last && (ls.step > 0 || ls.rep > 0) ? `<div class="resume">
+      <div class="rtxt"><div class="small">Pick up where you left off</div><b>${esc(last.title)}</b> · step ${ls.step + 1} of ${last.steps.length}</div>
+      ${stepPips(ls.step, last.steps.length)}
+      <button class="pri" data-go="${last.id}">Continue</button></div>` : "";
+  $("menu").innerHTML = CATS.map(c => {
+    const s = catStats(c.id);
+    return `<button class="tile" data-cat="${c.id}">
+      <span class="ticon">${ICON[c.id]}</span>
+      <h2>${c.name}</h2></button>`;
+  }).join("");
+}
+$("menu").addEventListener("click", e => { const b = e.target.closest("button[data-cat]"); if (b) showCat(b.dataset.cat); });
+$("sideNav").addEventListener("click", e => { const b = e.target.closest("button[data-nav]"); if (b) showCat(b.dataset.nav); });
+$("toMenu").onclick = showMenu;
+$("resume").addEventListener("click", e => { const b = e.target.closest("button[data-go]"); if (b) openWs(b.dataset.go); });
+$("cards").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go) openWs(b.dataset.go);
+  if (b.dataset.restart) { const st = wsState(b.dataset.restart); Object.assign(st, { step: 0, rep: 0, seen: 0, draft: null }); save(); openWs(b.dataset.restart); }
+});
+$("repsSel").addEventListener("change", e => { S.reps = +e.target.value; save(); });
+
+/* ---------- Workshop ---------- */
+function openWs(id) {
+  cur = WS.find(w => w.id === id);
+  S.last = id; S.cat = catOf(id); save();
+  $("home").hidden = true; $("catv").hidden = true; $("shop").hidden = false;
+  $("backBtn").textContent = "← " + CATS.find(c => c.id === S.cat).name;
+  location.hash = id;
+  renderStep();
+  window.scrollTo(0, 0);
+}
+function goHome() {
+  cur = null; $("shop").hidden = true; $("modal").hidden = true;
+  showCat(S.cat || "build");
+}
+$("backBtn").onclick = goHome;
+
+const st = () => wsState(cur.id);
+const V = () => view(cur, st().step, st().rep);
+const starter = () => V().start;
+const curTests = () => V().tests;
+
+const repsOf = () => cur.reps || S.reps;
+function renderStep() {
+  const s = st(), n = cur.steps.length, R = repsOf();
+  if (s.mode === "scratch") { s.mode = "steps"; s.draft = null; save(); } // clear old saved mode
+  $("wsTitle").textContent = cur.title;
+  $("dots").innerHTML = cur.steps.map((_, i) => `<button class="dot${i === s.step ? " cur" : i <= s.seen ? " seen" : ""}" data-i="${i}" aria-label="Step ${i + 1}">${i + 1}</button>`).join("");
+  const sp = V();
+  $("stepNum").innerHTML = `Step ${s.step + 1} of ${n}${sp.varied ? `<span class="tag">New names and numbers</span>` : ""}`;
+  $("stepTitle").textContent = sp.t;
+  $("learnBtn").textContent = "Learn: " + NOTES[noteFor(cur.id, s.step)].t;
+  $("stepText").innerHTML = `<p>${md(sp.x)}</p>`;
+  $("solCode").textContent = sp.sol || "";
+  $("solBox").hidden = sp.predict;
+  $("guessBox").hidden = !sp.predict;
+  $("tests").hidden = sp.predict;
+  $("runBtn").hidden = sp.predict;
+  $("checkBtn").textContent = sp.predict ? "Check prediction" : "Check your code";
+  ta.readOnly = sp.predict;
+  $("guess").value = sp.predict ? (s.draft ?? "") : "";
+  $("repLabel").textContent = R === 1 ? (s.rep ? "Extra run" : "") : s.rep < R ? `Rep ${s.rep + 1} of ${R}` : `Bonus rep ${s.rep + 1 - R}`;
+  $("repPips").innerHTML = stepPips(s.step, n);
+  const tot = s.totals[s.step] || 0;
+  $("repTotal").textContent = `You've passed this step ${tot} time${tot === 1 ? "" : "s"} in total.`;
+  $("tests").innerHTML = curTests().map(t => `<li>${md(t[0])}</li>`).join("");
+  $("feedback").innerHTML = "";
+  clearNext();
+  $("solBox").open = false;
+  setCode(sp.predict ? sp.start : (s.draft ?? sp.start));
+  $("con").innerHTML = `<span class="m">Output will show here.</span>`;
+}
+$("dots").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]"); if (!b) return;
+  const s = st(); s.step = +b.dataset.i; s.rep = 0; s.draft = null; s.seen = Math.max(s.seen, s.step); save(); renderStep();
+});
+
+function showOutput(r) {
+  let h = r.out ? esc(r.out) : "";
+  if (r.err) h += `<span class="e">${esc(r.err)}</span>`;
+  if (!h) h = `<span class="m">(no output)</span>`;
+  $("con").innerHTML = h;
+}
+
+async function check(runOnly) {
+  if (busy) return; busy = true;
+  $("checkBtn").disabled = $("runBtn").disabled = true;
+  $("runStatus").textContent = py ? "Running…" : "Loading Python…";
+  try {
+    const v = V();
+    if (v.predict) {
+      const norm = t => t.replace(/\r/g, "").split("\n").map(l => l.trimEnd()).join("\n").trim();
+      const g = norm($("guess").value);
+      if (!g) { $("feedback").innerHTML = `<div class="hint">Type what you think it will print first.</div>`; return; }
+      const r = await pyRun(v.code, []);
+      showOutput(r);
+      if (!r.err && g === norm(r.out)) return passed(`<div class="why">${md(v.why)}</div>`);
+      $("feedback").innerHTML = `<div class="hint"><b>Not quite.</b> The real output is in the console now. Compare it with yours line by line and work out why.<div class="why">${md(v.why)}</div></div>`;
+      return;
+    }
+    const tests = v.tests;
+    const r = await pyRun($("code").value, runOnly ? [] : tests.map(t => t[1]));
+    showOutput(r);
+    if (runOnly) return;
+    const lis = $("tests").children;
+    tests.forEach((_, i) => { lis[i].className = r.err ? "fail" : (r.results[i] ? "pass" : "fail"); });
+    if (r.err) { $("feedback").innerHTML = `<div class="hint">Your code has an error. Read the message in the console, fix it, and check again.</div>`; return; }
+    const fi = r.results.findIndex(x => !x);
+    if (fi >= 0) { $("feedback").innerHTML = `<div class="hint"><b>Hint:</b> ${md(tests[fi][0])}</div>`; return; }
+    passed();
+  } catch (e) {
+    $("con").innerHTML = `<span class="e">${esc(e.message || e)}</span>`;
+  } finally {
+    busy = false; $("checkBtn").disabled = $("runBtn").disabled = false;
+    $("runStatus").textContent = py ? "Python ready" : "Python failed to load";
+  }
+}
+
+function passed(extra = "") {
+  const s = st(), n = cur.steps.length, R = repsOf();
+  s.totals[s.step] = (s.totals[s.step] || 0) + 1;
+  s.rep++; s.draft = null; save();
+  $("repTotal").textContent = `You've passed this step ${s.totals[s.step]} time${s.totals[s.step] === 1 ? "" : "s"} in total.`;
+  const last = s.step === n - 1;
+  const nextVaried = view(cur, s.step, s.rep).varied;
+  if (R === 1) {
+    $("repLabel").textContent = "";
+    $("feedback").innerHTML = `<div class="win">${last ? "That's the whole program working." : "Step done."}${extra}</div>`;
+    $("nextActs").innerHTML = `<button class="pri" data-a="skip">${last ? "Finish project" : "Next step →"}</button>`;
+  } else if (s.rep < R) {
+    $("repLabel").textContent = `Rep ${s.rep} of ${R} done`;
+    $("feedback").innerHTML = `<div class="win">Nice! Rep ${s.rep} of ${R} done. ${nextVaried ? "The next rep changes some names and numbers, so read it again." : "Now do it again."}${extra}</div>`;
+    $("nextActs").innerHTML = `<button class="pri" data-a="again">Next rep →</button><button data-a="skip">${last ? "Finish workshop" : "Skip to next step"}</button>`;
+  } else {
+    $("repLabel").textContent = `All ${R} reps done`;
+    $("feedback").innerHTML = `<div class="win">Step mastered: ${R} of ${R} reps.${extra}</div>`;
+    $("nextActs").innerHTML = `<button class="pri" data-a="skip">${last ? "Finish workshop" : "Next step →"}</button><button data-a="again">One more rep</button>`;
+  }
+  $("checkBtn").hidden = true; $("keyHint").textContent = "Enter to continue";
+  $("nextActs").querySelector(".pri").focus();
+}
+
+function clearNext() { $("nextActs").innerHTML = ""; $("checkBtn").hidden = false; $("keyHint").textContent = "Ctrl+Enter to check"; }
+$("nextActs").addEventListener("click", e => {
+  const a = e.target.closest("button")?.dataset.a; if (!a) return;
+  const s = st();
+  if (a === "home") return goHome();
+  if (a === "again") { s.draft = null; save(); renderStep(); focusWork(); return; }
+  if (a === "skip") {
+    if (s.step === cur.steps.length - 1) return finish();
+    s.step++; s.rep = 0; s.draft = null; s.seen = Math.max(s.seen, s.step); save(); renderStep(); focusWork();
+  }
+});
+
+function finish() {
+  const s = st(); s.done++; s.step = 0; s.rep = 0; s.seen = 0; s.draft = null; save();
+  const proj = cur.cat === "projects", goal = proj ? 3 : 10;
+  $("modalBody").innerHTML = `<h2>${proj ? "Project complete" : "Workshop complete"}</h2>
+    <p>That's ${proj ? "build" : "full run"} <b>#${s.done}</b> of <b>${esc(cur.title)}</b>.</p>
+    <div class="pips">${pips(Math.min(s.done, goal), goal)}</div>
+    <p class="small">${s.done >= goal ? (proj ? "You can build this one from scratch." : "You hit 10 runs. You know this one.") : proj ? `Build it ${goal - s.done} more time${goal - s.done === 1 ? "" : "s"} from an empty file to make it stick.` : (10 - s.done) + " more full runs to reach 10."}</p>
+    <div class="btns"><button class="pri" data-m="again">${proj ? "Build it again from scratch" : "Run it again from step 1"}</button><button data-m="home">${proj ? "Projects" : "Workshops"}</button></div>`;
+  $("modal").hidden = false;
+  $("modalBody").querySelector(".pri").focus();
+}
+$("modal").addEventListener("click", e => {
+  const m = e.target.closest("button")?.dataset.m; if (!m) return;
+  $("modal").hidden = true;
+  if (m === "home") return goHome();
+  renderStep(); focusWork();
+});
+function focusWork() { (V().predict ? $("guess") : $("code")).focus(); }
+
+$("checkBtn").onclick = () => check(false);
+$("runBtn").onclick = () => check(true);
+$("resetBtn").onclick = () => { st().draft = null; save(); setCode(starter()); $("guess").value = ""; $("feedback").innerHTML = ""; clearNext(); for (const li of $("tests").children) li.className = ""; $("con").innerHTML = `<span class="m">Output will show here.</span>`; focusWork(); };
+$("guess").addEventListener("input", () => { if (cur) { st().draft = $("guess").value; save(); } });
+$("guess").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const nx = $("nextActs").querySelector(".pri"); if (nx) nx.click(); else check(false); }
+});
+
+/* ---------- Editor ---------- */
+const ta = $("code");
+function setCode(v) { ta.value = v; gutter(); ta.selectionStart = ta.selectionEnd = v.length; }
+function gutter() { const n = ta.value.split("\n").length; $("gut").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n"); $("gut").scrollTop = ta.scrollTop; }
+function insert(text) { if (!document.execCommand("insertText", false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end"); } gutter(); }
+ta.addEventListener("input", () => { gutter(); if (cur && !ta.readOnly) { st().draft = ta.value; save(); } });
+ta.addEventListener("scroll", () => { $("gut").scrollTop = ta.scrollTop; });
+ta.addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const nx = $("nextActs").querySelector(".pri"); if (nx) nx.click(); else check(false); return; }
+  if (ta.readOnly) return;
+  const v = ta.value, p = ta.selectionStart;
+  const ls = v.lastIndexOf("\n", p - 1) + 1, line = v.slice(ls, p);
+  if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); insert("    "); return; }
+  if (e.key === "Tab" && e.shiftKey) {
+    e.preventDefault(); const m = v.slice(ls).match(/^ {1,4}/);
+    if (m) { ta.setSelectionRange(ls, ls + m[0].length); insert(""); ta.setSelectionRange(Math.max(ls, p - m[0].length), Math.max(ls, p - m[0].length)); }
+    return;
+  }
+  if (e.key === "Enter" && !e.shiftKey && ta.selectionStart === ta.selectionEnd) {
+    e.preventDefault();
+    let ind = line.match(/^ */)[0];
+    if (/:\s*$/.test(line)) ind += "    ";
+    insert("\n" + ind); return;
+  }
+  if (e.key === "Backspace" && ta.selectionStart === ta.selectionEnd && line.length && /^ +$/.test(line) && line.length % 4 === 0) {
+    e.preventDefault(); ta.setSelectionRange(p - 4, p); insert(""); return;
+  }
+});
+
+/* ---------- Start ---------- */
+function route() {
+  const h = location.hash.slice(1), w = WS.find(w => w.id === h);
+  if (w) { if (!cur || cur.id !== w.id) openWs(w.id); return; }
+  cur = null; $("shop").hidden = true; $("modal").hidden = true;
+  const c = h.startsWith("c-") && CATS.find(x => x.id === h.slice(2));
+  c ? showCat(c.id) : showMenu();
+}
+route();
+window.addEventListener("hashchange", route);
+}
+</script>
+</body>
+</html>
