@@ -104,12 +104,14 @@ details pre{background:#1b1f24;color:#e6edf3;padding:12px;border-radius:10px;ove
 .tabs{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#0f1114;font-size:14px;color:#9aa5b1;gap:10px;flex-wrap:wrap}
 .tabs span{color:#fff;font-family:"Source Code Pro",monospace}
 .ed{display:flex;flex:1;min-height:200px;position:relative}
-.gut{padding:14px 10px;text-align:right;color:#5c6670;font:15px/1.6 "Source Code Pro",monospace;user-select:none;overflow:hidden;white-space:pre;min-width:46px;background:#16191d}
-textarea{flex:1;resize:none;border:0;background:#16191d;color:#e6edf3;font-size:15px;line-height:1.6;padding:14px;tab-size:4;white-space:pre;overflow:auto}
+.gut{padding:14px 10px;text-align:right;color:#6e7681;font:15px/1.6 "Source Code Pro",monospace;user-select:none;overflow:hidden;white-space:pre;min-width:46px;background:#1e2228}
+textarea{flex:1;resize:none;border:0;background:#1e2228;color:#e6edf3;font-size:15px;line-height:1.6;padding:14px;tab-size:4;white-space:pre;overflow:auto}
 textarea:focus-visible{outline:none;box-shadow:none}
-.ed:focus-within .gut{color:#8b96a2;background:#1b1f24}
+.ed:focus-within .gut{color:#8b96a2}
 .acts{display:flex;gap:10px;padding:10px 14px;background:#0f1114;flex-wrap:wrap;align-items:center}
 .acts .small{color:#8b96a2}
+.plab{font:italic 400 12px Figtree,system-ui,sans-serif;color:#6e7681;letter-spacing:.04em;margin-left:8px}
+.tlab{margin-left:auto;align-self:flex-end}
 .con{background:#0b0d10;height:28vh;min-height:110px;overflow:auto;flex:none;padding:12px 14px;font:14px/1.5 "Source Code Pro",monospace;white-space:pre-wrap;color:#cfd8e3}
 .con .e{color:#ff7b72}.con .m{color:#7d8894}
 .wcard .art small.lvl{font-weight:800;border-radius:999px;padding:1px 9px;margin-top:4px;color:#14181d}
@@ -172,16 +174,18 @@ textarea:focus-visible{outline:none;box-shadow:none}
 .tag{display:inline-block;margin-left:8px;background:var(--yel);color:#1d1a05;font-weight:700;font-size:12px;border-radius:999px;padding:1px 9px}
 .why{margin-top:6px;font-weight:400}
 textarea[readonly]{cursor:default}
-.hlw{position:relative;min-width:0;background:#16191d}
+.hlw{position:relative;min-width:0;background:#1e2228}
 .ed .hlw{flex:1;display:flex}
-.hlw>textarea{position:relative;z-index:1;background:transparent!important;color:transparent;caret-color:#e6edf3;-webkit-text-fill-color:transparent}
-.hlw>textarea::selection{background:rgba(88,166,255,.35)}
+.hlw>textarea{position:relative;z-index:1;background:transparent!important;color:transparent;caret-color:#aeafad;-webkit-text-fill-color:transparent}
+.hlw>textarea::selection{background:#264f78}
 .hl{position:absolute;inset:0;margin:0;overflow:hidden;pointer-events:none;white-space:pre;tab-size:4;color:#e6edf3;background:none;border-radius:0}
 .acts kbd{display:inline-block;margin-left:8px;padding:1px 6px;border:1px solid currentColor;border-radius:5px;font:600 11px/1.4 "Source Code Pro",monospace;opacity:.6;vertical-align:1px}
-/* Code colours, VS Code Dark+ style */
-.hl,.hlc{color:#d4d4d4}
+/* Code colours, VS Code Dark Modern + Pylance */
+.hl,.hlc{color:#cccccc}
 .hl .k,.hlc .k{color:#c586c0}.hl .kc,.hlc .kc{color:#569cd6}.hl .s,.hlc .s{color:#ce9178}.hl .n,.hlc .n{color:#b5cea8}
-.hl .c,.hlc .c{color:#6a9955;font-style:italic}.hl .f,.hlc .f{color:#dcdcaa}.hl .t,.hlc .t{color:#4ec9b0}.hl .v,.hlc .v{color:#9cdcfe}
+.hl .c,.hlc .c{color:#6a9955}.hl .f,.hlc .f{color:#dcdcaa}.hl .t,.hlc .t{color:#4ec9b0}.hl .v,.hlc .v{color:#9cdcfe}
+.hl .e,.hlc .e{color:#d7ba7d}.hl .cn,.hlc .cn{color:#4fc1ff}
+.hl .b0,.hlc .b0{color:#ffd700}.hl .b1,.hlc .b1{color:#da70d6}.hl .b2,.hlc .b2{color:#179fff}.hl .bx,.hlc .bx{color:#ff1212}
 .hl .mk{background:rgba(255,214,51,.22);outline:1px solid rgba(255,214,51,.5);border-radius:2px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:9}
 .modal>div{background:var(--bg);border-radius:18px;padding:28px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:14px;border-top:8px solid var(--yel)}
@@ -258,7 +262,7 @@ textarea[readonly]{cursor:default}
       <details id="solBox"><summary>Peek at a solution</summary><pre id="solCode"></pre></details>
     </section>
     <section class="ide">
-      <div class="tabs"><span>main.py</span><span id="runStatus" style="color:#9aa5b1;font-family:inherit"></span></div>
+      <div class="tabs"><span>main.py <i class="plab">Editor</i></span><span id="runStatus" style="color:#9aa5b1;font-family:inherit"></span></div>
       <div class="ed"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea></div>
       <div class="acts">
         <button class="pri" id="checkBtn" title="Ctrl+Enter">Check your code <kbd>Ctrl ↵</kbd></button>
@@ -266,6 +270,7 @@ textarea[readonly]{cursor:default}
         <button id="runBtn" title="Shift+Enter">Run <kbd>Shift ↵</kbd></button>
         <button id="resetBtn">Reset step</button>
         <span class="small" id="keyHint" hidden></span>
+        <i class="plab tlab">Terminal</i>
       </div>
       <div class="con" id="con"><span class="m">Output will show here.</span></div>
     </section>
@@ -295,11 +300,8 @@ const WS = [
  {t:"Print the greeting", x:"Change `print(name)` so it prints `greeting` instead.",
   tests:[["You should call `print(greeting)`.",T`has(r'print\(\s*greeting\s*\)')`],["You should no longer have `print(name)`.",T`not has(r'print\(\s*name\s*\)')`],["The greeting should appear in the console.",T`f"Hello, {name}!" in lines`]],
   sol:`name = "Ada"\nage = 30\ngreeting = f"Hello, {name}!"\nprint(greeting)`},
- {t:"Do some math", x:"Variables can be used in math. At the bottom, create a variable named `next_year` and assign it `age + 1`.",
-  tests:[["You should assign `next_year = age + 1`.",T`has(r'^next_year\s*=\s*age\s*\+\s*1')`],["`next_year` should be one more than `age`.",T`next_year == age + 1`]],
-  sol:`name = "Ada"\nage = 30\ngreeting = f"Hello, {name}!"\nprint(greeting)\nnext_year = age + 1`},
- {t:"Print with math", x:"Print an f-string that says `Next year you will be` followed by `next_year` and a period. For age 30 the output is `Next year you will be 31.`",
-  tests:[["You should print an f-string.",T`has(r'print\(\s*f["\']')`],["The console should show `Next year you will be ` + next_year + `.`",T`f"Next year you will be {next_year}." in lines`]],
+ {t:"Do some math", x:"Variables can be used in math. At the bottom, create `next_year = age + 1`. Then print `f\"Next year you will be {next_year}.\"`. For age 30 the output is `Next year you will be 31.`",
+  tests:[["You should assign `next_year = age + 1`.",T`has(r'^next_year\s*=\s*age\s*\+\s*1')`],["You should print an f-string with `next_year` in it.",T`has(r'print\(\s*f["\'][^\n]*\{\s*next_year\s*\}')`],["The console should show `Next year you will be 31.` (using your age).",T`f"Next year you will be {next_year}." in lines and next_year == age + 1`]],
   sol:`name = "Ada"\nage = 30\ngreeting = f"Hello, {name}!"\nprint(greeting)\nnext_year = age + 1\nprint(f"Next year you will be {next_year}.")`},
  {t:"Shout it", x:"String methods transform text. Create a variable named `shout` and assign it `greeting.upper()`. Then print `shout`.",
   tests:[["You should assign `shout = greeting.upper()`.",T`has(r'^shout\s*=\s*greeting\.upper\(\s*\)')`],["You should call `print(shout)`.",T`has(r'print\(\s*shout\s*\)')`],["The uppercase greeting should appear in the console.",T`greeting.upper() in lines`]],
@@ -322,7 +324,7 @@ const WS = [
   tests:[["You should create a variable named `prices`.",T`has(r'^prices\s*=')`],["`prices` should be `[1.5, 2.25, 3.0]`.",T`prices == [1.5, 2.25, 3.0]`]],
   sol:`items = []\nitems.append("apples")\nitems.append("bread")\nitems.append("milk")\nprint(len(items))\nfor item in items:\n    print(item)\nprices = [1.5, 2.25, 3.0]`},
  {t:"Add up a total", x:"Create `total = 0`. Then loop with `for price in prices:` and inside the loop use `total += price` to add each price.",
-  tests:[["You should start with `total = 0`.",T`has(r'^total\s*=\s*0\s*$')`],["You should write `for price in prices:`.",T`has(r'^for\s+price\s+in\s+prices\s*:')`],["Inside the loop you should use `total += price`.",T`has(r'^\s+total\s*\+=\s*price')`],["`total` should be `6.75`.",T`total == 6.75`]],
+  tests:[["You should start with `total = 0`.",T`has(r'^total\s*=\s*0\s*$')`],["You should write `for price in prices:`.",T`has(r'^for\s+price\s+in\s+prices\s*:')`],["Inside the loop you should use `total += price`.",T`has(r'^\s+total\s*\+=\s*price')`],["`total` should be all the prices added up.",T`total == 6.75`]],
   sol:`items = []\nitems.append("apples")\nitems.append("bread")\nitems.append("milk")\nprint(len(items))\nfor item in items:\n    print(item)\nprices = [1.5, 2.25, 3.0]\ntotal = 0\nfor price in prices:\n    total += price`},
  {t:"Print the total", x:"After the loop (not indented), print an f-string that shows the total, like `Total: 6.75`.",
   tests:[["You should print an f-string.",T`has(r'^print\(\s*f["\']')`],["The console should show `Total: 6.75`.",T`f"Total: {total}" in lines`]],
@@ -396,13 +398,13 @@ const MORE = [
   tests:[["You should create a variable named `tip_rate`.",T`has(r'^tip_rate\s*=')`],["`tip_rate` should be `0.2`.",T`tip_rate == 0.2`]],
   a:`tip_rate = 0.2`},
  {t:"Multiply", x:"Python multiplies with `*`. Create a variable named `tip` and assign it `bill * tip_rate`.",
-  tests:[["You should assign `tip = bill * tip_rate`.",T`has(r'^tip\s*=\s*bill\s*\*\s*tip_rate')`],["`tip` should be about `9.7`.",T`abs(tip - 9.7) < 1e-9`]],
+  tests:[["You should assign `tip = bill * tip_rate`.",T`has(r'^tip\s*=\s*bill\s*\*\s*tip_rate')`],["`tip` should hold `bill` times `tip_rate`.",T`abs(tip - 9.7) < 1e-9`]],
   a:`tip = bill * tip_rate`},
  {t:"Add", x:"Create a variable named `total` and assign it `bill + tip`.",
-  tests:[["You should assign `total = bill + tip`.",T`has(r'^total\s*=\s*bill\s*\+\s*tip\s*$')`],["`total` should be about `58.2`.",T`abs(total - 58.2) < 1e-9`]],
+  tests:[["You should assign `total = bill + tip`.",T`has(r'^total\s*=\s*bill\s*\+\s*tip\s*$')`],["`total` should hold `bill` plus `tip`.",T`abs(total - 58.2) < 1e-9`]],
   a:`total = bill + tip`},
  {t:"Divide", x:"Python divides with `/`. Create a variable named `per_person` and assign it `total / people`.",
-  tests:[["You should assign `per_person = total / people`.",T`has(r'^per_person\s*=\s*total\s*/\s*people')`],["`per_person` should be about `19.4`.",T`abs(per_person - 19.4) < 1e-9`]],
+  tests:[["You should assign `per_person = total / people`.",T`has(r'^per_person\s*=\s*total\s*/\s*people')`],["`per_person` should hold `total` split between `people`.",T`abs(per_person - 19.4) < 1e-9`]],
   a:`per_person = total / people`},
  {t:"Round it", x:"Floats can end up with long, messy decimals like `0.30000000000000004`. Print `round(per_person, 2)` to round to 2 decimal places.",
   tests:[["You should call `print(round(per_person, 2))`.",T`has(r'print\(\s*round\(\s*per_person\s*,\s*2\s*\)\s*\)')`],["The console should show `19.4`.",T`"19.4" in lines`]],
@@ -425,7 +427,7 @@ const MORE = [
   tests:[["You should assign `username = raw.strip()`.",T`has(r'^username\s*=\s*raw\.strip\(\s*\)')`],["`username` should be `Ada_Lovelace`.",T`username == "Ada_Lovelace"`]],
   a:`username = raw.strip()`},
  {t:"Make it lowercase", x:"You can reassign a variable using its own value. Write `username = username.lower()`.",
-  tests:[["You should write `username = username.lower()`.",T`has(r'^username\s*=\s*username\.lower\(\s*\)')`],["`username` should be `ada_lovelace`.",T`username == "ada_lovelace"`]],
+  tests:[["You should write `username = username.lower()`.",T`has(r'^username\s*=\s*username\.lower\(\s*\)')`],["`username` should now be all lowercase.",T`username == "ada_lovelace"`]],
   a:`username = username.lower()`},
  {t:"Count the characters", x:"`len()` works on strings too. Print `len(username)`.",
   tests:[["You should call `print(len(username))`.",T`has(r'print\(\s*len\(\s*username\s*\)\s*\)')`],["The console should show `12`.",T`"12" in lines`]],
@@ -440,10 +442,10 @@ const MORE = [
   tests:[["You should assign `has_underscore = \"_\" in username`.",T`has(r'^has_underscore\s*=\s*["\']_["\']\s+in\s+username')`],["The console should show `True`.",T`has_underscore is True and "True" in lines`]],
   a:`has_underscore = "_" in username\nprint(has_underscore)`},
  {t:"Replace and title-case", x:"Create `display = username.replace(\"_\", \" \")` to swap the underscore for a space. Then print `display.title()`, which capitalizes each word.",
-  tests:[["You should use `.replace(\"_\", \" \")`.",T`has(r'^display\s*=\s*username\.replace\(')`],["`display` should be `ada lovelace`.",T`display == "ada lovelace"`],["The console should show `Ada Lovelace`.",T`"Ada Lovelace" in lines`]],
+  tests:[["You should use `.replace(\"_\", \" \")`.",T`has(r'^display\s*=\s*username\.replace\(')`],["`display` should have a space where the `_` was.",T`display == "ada lovelace"`],["The console should show `Ada Lovelace`.",T`"Ada Lovelace" in lines`]],
   a:`display = username.replace("_", " ")\nprint(display.title())`},
  {t:"Compare numbers", x:"Comparisons like `>=` give `True` or `False`. Create `long_enough` and assign it `len(username) >= 5`.",
-  tests:[["You should assign `long_enough = len(username) >= 5`.",T`has(r'^long_enough\s*=\s*len\(\s*username\s*\)\s*>=\s*5')`],["`long_enough` should be `True`.",T`long_enough is True`]],
+  tests:[["You should assign `long_enough = len(username) >= 5`.",T`has(r'^long_enough\s*=\s*len\(\s*username\s*\)\s*>=\s*5')`],["`long_enough` should hold the result of the comparison.",T`long_enough is True`]],
   a:`long_enough = len(username) >= 5`},
  {t:"Combine with and", x:"`and` is `True` only when both sides are `True`. Write `if long_enough and has_underscore:` and print `\"Valid username\"`. Add `else:` that prints `\"Invalid username\"`.",
   tests:[["You should write `if long_enough and has_underscore:`.",T`has(r'^if\s+long_enough\s+and\s+has_underscore\s*:')`],["You should have an `else:` that prints `\"Invalid username\"`.",T`has(r'^else\s*:') and "Invalid username" in code`],["The console should show `Valid username`.",T`"Valid username" in lines and "Invalid username" not in lines`]],
@@ -1434,6 +1436,7 @@ const VAR = {
   grades: [{"92":"95","78":"71","85":"88","64":"59"},{"92":"91","78":"77","85":"83","64":"52"}],
   words: [{"cat":"dog","hat":"log","bat":"fog"},{"cat":"sun","hat":"fun","bat":"run"}]
 };
+const RULES = ["_kept", "_nohard"];
 const COURSES = ["dsa", "rdp"];
 const reEsc = k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const subst = (s, m) => {
@@ -1459,10 +1462,20 @@ const view = (w, i, rep, seed = 0) => {
 const HARNESS = `
 import sys, io, re, time, ast
 class _Timeout(Exception): pass
+class _TooMuch(BaseException): pass
+class _CapOut(io.StringIO):
+    # Stop the program once it prints too much, so a runaway loop can't flood the page.
+    def __init__(self):
+        super().__init__(); self.n = 0; self.lines = 0
+    def write(self, s):
+        self.n += len(s); self.lines += s.count(chr(10))
+        if self.n > 20000 or self.lines > 1000:
+            raise _TooMuch()
+        return super().write(s)
 def _no_input(*a):
     raise RuntimeError("input() isn't available here. Assign a value directly instead.")
 def _check(src, tests, ref=None, start=None):
-    buf = io.StringIO()
+    buf = _CapOut()
     g = {"__name__": "__main__", "input": _no_input}
     old = sys.stdout
     sys.stdout = buf
@@ -1478,6 +1491,8 @@ def _check(src, tests, ref=None, start=None):
         exec(obj, g)
     except SyntaxError as e:
         err = f"SyntaxError on line {e.lineno}: {e.msg}"
+    except _TooMuch:
+        err = "Stopped: your code printed over 1,000 lines. Is there a loop that never ends?"
     except _Timeout:
         err = "Your code ran for over 4 seconds and was stopped. Is there a loop that never ends?"
     except BaseException as e:
@@ -2046,7 +2061,8 @@ function renderStep() {
   $("repPips").innerHTML = stepPips(s.step, n);
   const tot = s.totals[s.step] || 0;
   $("repTotal").textContent = "";
-  $("tests").innerHTML = curTests().map(t => `<li>${md(t[0])}</li>`).join("");
+  // The two house rules (keep the code, don't type answers in) stay hidden unless they fail.
+  $("tests").innerHTML = curTests().map(t => `<li${RULES.includes(t[1]) ? " hidden" : ""}>${md(t[0])}</li>`).join("");
   $("feedback").innerHTML = "";
   clearNext();
   $("solBox").open = false;
@@ -2059,22 +2075,30 @@ $("dots").addEventListener("click", e => {
 });
 
 function showOutput(r) {
-  let h = r.out ? esc(r.out) : "";
+  let out = r.out || "";
+  // A runaway loop: show just the start, not all 1,000 lines.
+  if (r.err && r.err.startsWith("Stopped:")) out = out.split("\n").slice(0, 30).join("\n") + "\n…\n";
+  else if (r.err && out && !out.endsWith("\n")) out += "\n";
+  let h = out ? esc(out) : "";
   if (r.err) h += `<span class="e">${esc(r.err)}</span>`;
   if (!h) h = `<span class="m">(no output)</span>`;
   $("con").innerHTML = h;
+  $("con").scrollTop = r.err ? $("con").scrollHeight : 0;
 }
 
 async function check(runOnly) {
   if (busy) return; busy = true;
   $("checkBtn").disabled = $("runBtn").disabled = true;
   $("runStatus").textContent = py ? "Running…" : "Loading Python…";
+  // Clear the terminal first so every run visibly does something, even when the output is the same.
+  $("con").innerHTML = `<span class="m">${py ? "Running…" : "Loading Python…"}</span>`;
+  await new Promise(res => setTimeout(res, 150));
   try {
     const v = V();
     if (v.predict) {
       const norm = t => t.replace(/\r/g, "").split("\n").map(l => l.trimEnd()).join("\n").trim();
       const g = norm($("guess").value);
-      if (!g) { $("feedback").innerHTML = `<div class="hint">Type what you think it will print first.</div>`; return; }
+      if (!g) { $("con").innerHTML = `<span class="m">Output will show here.</span>`; $("feedback").innerHTML = `<div class="hint">Type what you think it will print first.</div>`; return; }
       const r = await pyRun(v.code, []);
       showOutput(r);
       if (!r.err && g === norm(r.out)) return passed(`<div class="why">${md(v.why)}</div>`);
@@ -2088,7 +2112,7 @@ async function check(runOnly) {
     const lis = $("tests").children;
     // If the code was deleted or the answers typed in, matching output means nothing: show no green ticks.
     const shortcut = !r.err && tests.some((t, i) => (t[1] === "_kept" || t[1] === "_nohard") && !r.results[i]);
-    tests.forEach((_, i) => { lis[i].className = r.err || shortcut ? "fail" : (r.results[i] ? "pass" : "fail"); });
+    tests.forEach((t, i) => { lis[i].className = r.err || shortcut ? "fail" : (r.results[i] ? "pass" : "fail"); if (RULES.includes(t[1])) lis[i].hidden = !!r.err || !!r.results[i]; });
     if (r.err) { $("feedback").innerHTML = `<div class="hint">Your code has an error. Read the message in the console, fix it, and check again.</div>`; return; }
     // Shortcut checks (deleted the given code, typed in answers) explain themselves first.
     let fi = tests.findIndex((t, i) => (t[1] === "_kept" || t[1] === "_nohard") && !r.results[i]);
@@ -2179,38 +2203,89 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* ---------- Syntax highlighting ---------- */
+/* ---------- Syntax highlighting (VS Code Dark Modern + Pylance) ---------- */
 const PYKW = new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" "));
+const PYCTRL = new Set("if elif else for while break continue return try except finally raise with yield import from as pass await match case assert del".split(" "));
 const PYCONST = new Set(["True", "False", "None"]);
-const PYBI = new Set("print len range int float str bool list dict set tuple type input round sum min max abs sorted reversed enumerate zip open isinstance map filter any all".split(" "));
-const TOK = /(#[^\n]*)|([rRbBuUfF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
-const PYTYPES = new Set("int float str bool list dict set tuple object Exception".split(" "));
+const TOK = /(#[^\n]*)|([rRbBuUfF]{0,2})("""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?j?\b)|(@[A-Za-z_][\w.]*)|([A-Za-z_]\w*)|([()\[\]{}])/g;
+/* Names Pylance shows as classes (teal). */
+const PYTYPES = new Set("int float str bool list dict set frozenset tuple bytes object type super range enumerate zip map filter reversed slice property staticmethod classmethod Exception ValueError TypeError KeyError IndexError ZeroDivisionError RuntimeError StopIteration AttributeError NameError RecursionError deque defaultdict Counter OrderedDict".split(" "));
 const CALL = /\s*\(/y;
+const spn = (c, t) => `<span class="${c}">${esc(t)}</span>`;
 /* mark: a name to outline everywhere it appears (double-clicked in the editor). */
 function hl(src, mark = "") {
-  let out = "", last = 0, m, prev = "";
-  TOK.lastIndex = 0;
-  while ((m = TOK.exec(src))) {
-    out += esc(src.slice(last, m.index)); last = TOK.lastIndex;
-    const [t, com, str, num, id] = m;
-    let cls = "";
-    if (com) cls = "c"; else if (str) cls = "s"; else if (num) cls = "n";
-    else if (PYCONST.has(id) || id === "def" || id === "class" || id === "lambda") cls = "kc";
-    else if (PYKW.has(id)) cls = "k";
-    else if (prev === "class" || (PYTYPES.has(id) && src[m.index - 1] !== ".")) cls = "t";
-    else if (prev === "def") cls = "f";
-    else { CALL.lastIndex = TOK.lastIndex; cls = CALL.test(src) ? "f" : "v"; }
-    if (id && id === mark) cls += " mk";
-    if (id) prev = id;
-    // Inside an f-string, outline the marked name where it's used in {braces}.
-    if (str && mark && /^[rRbB]?[fF]/.test(str)) {
-      const re = new RegExp(`(?<![\\w.&])${mark}(?![\\w;])`, "g");
-      out += `<span class="s">` + t.split(/(\{[^{}]*\})/).map((p, k) => k % 2 ? esc(p).replace(re, `<span class="mk">${mark}</span>`) : esc(p)).join("") + `</span>`;
-      continue;
+  const mods = new Set(), klass = new Set();
+  for (const m of src.matchAll(/^[ \t]*import[ \t]+([\w., \t]+)/gm))
+    for (const p of m[1].split(",")) { const w = p.trim().split(/\s+as\s+/); const nm = (w[1] || w[0].split(".")[0]).trim(); if (nm) mods.add(nm); }
+  for (const m of src.matchAll(/^[ \t]*class[ \t]+([A-Za-z_]\w*)/gm)) klass.add(m[1]);
+  return hlPaint(src, { mark, mods, klass, d: 0 });
+}
+function hlPaint(src, ctx) {
+  const re = new RegExp(TOK.source, "g");
+  let out = "", last = 0, m, prev = "", inFor = false;
+  while ((m = re.exec(src))) {
+    const gap = src.slice(last, m.index); out += esc(gap); last = re.lastIndex;
+    if (gap.includes("\n")) inFor = false;
+    const [t, com, pre, str, num, dec, id, br] = m;
+    if (com) { out += spn("c", t); continue; }
+    if (str !== undefined) { out += (pre ? spn("kc", pre) : "") + hlStr(pre, str, ctx); prev = ""; continue; }
+    if (num) { out += spn("n", t); prev = ""; continue; }
+    if (dec) { out += spn("f", t); continue; }
+    if (br) {
+      if ("([{".includes(br)) { out += spn("b" + (ctx.d % 3), br); ctx.d++; }
+      else if (ctx.d > 0) { ctx.d--; out += spn("b" + (ctx.d % 3), br); }
+      else out += spn("bx", br);
+      prev = ""; continue;
     }
-    out += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t);
+    let cls;
+    if (PYCONST.has(id)) cls = "kc";
+    else if (id === "in") { cls = inFor ? "k" : "kc"; inFor = false; }
+    else if (PYCTRL.has(id)) cls = "k";
+    else if (PYKW.has(id)) cls = "kc";
+    else if (prev === "class" || prev === "from" || ctx.klass.has(id) || ctx.mods.has(id) || (PYTYPES.has(id) && src[m.index - 1] !== ".")) cls = "t";
+    else if (prev === "def") cls = "f";
+    else if (/^[A-Z][A-Z0-9_]+$/.test(id)) cls = "cn";
+    else { CALL.lastIndex = re.lastIndex; cls = CALL.test(src) ? "f" : "v"; }
+    if (id === "for") inFor = true;
+    if (ctx.mark && id === ctx.mark) cls += " mk";
+    out += spn(cls, t); prev = id;
   }
   return out + esc(src.slice(last));
+}
+/* A string body: escapes, and {expressions} inside f-strings. */
+function hlStr(pre, body, ctx) {
+  const isF = /f/i.test(pre), raw = /r/i.test(pre);
+  let out = "", buf = "", i = 0;
+  const flush = () => { if (buf) { out += spn("s", buf); buf = ""; } };
+  while (i < body.length) {
+    const c = body[i];
+    if (!raw && c === "\\" && i + 1 < body.length) {
+      flush(); const e = /^\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|N\{[^}]*\}|[0-7]{1,3}|[\s\S])/.exec(body.slice(i))[0];
+      out += spn("e", e); i += e.length; continue;
+    }
+    if (isF && (c === "{" || c === "}") && body[i + 1] === c) { flush(); out += spn("e", c + c); i += 2; continue; }
+    if (isF && c === "{") {
+      let j = i + 1, d = 0, q = "", cut = -1;
+      for (; j < body.length; j++) {
+        const ch = body[j];
+        if (q) { if (ch === q) q = ""; continue; }
+        if (ch === "'" || ch === '"') { if (j > i + 1) q = ch; else break; continue; }
+        if ("([{".includes(ch)) d++;
+        else if (")]".includes(ch) || (ch === "}" && d > 0)) d--;
+        else if (ch === "}") break;
+        else if (d === 0 && cut < 0 && (ch === ":" || (ch === "!" && body[j + 1] !== "="))) cut = j;
+      }
+      if (j < body.length && body[j] === "}") {
+        flush();
+        const expr = body.slice(i + 1, cut < 0 ? j : cut), spec = cut < 0 ? "" : body.slice(cut, j);
+        out += spn("kc", "{") + hlPaint(expr, { ...ctx, d: 0 }) + (spec ? spn("kc", spec) : "") + spn("kc", "}");
+        i = j + 1; continue;
+      }
+    }
+    buf += c; i++;
+  }
+  flush();
+  return out;
 }
 /* Lay a coloured copy of the code under a see-through textarea. */
 function hlAttach(t) {
